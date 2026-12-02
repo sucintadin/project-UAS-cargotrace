@@ -55,6 +55,11 @@ class ExternalIntelligenceAndWebPagesTest extends TestCase
         $this->get('/intelligence/maritime')->assertStatus(200)->assertSee('Kondisi Maritim');
         $this->get('/admin/settings')->assertStatus(200)->assertSee('Konfigurasi SLA');
 
+        $this->getJson('/realtime/orbit')->assertStatus(200)->assertJsonStructure(['server_time', 'metrics', 'headline']);
+        $this->getJson('/realtime/fleet')->assertStatus(200)->assertJsonStructure(['server_time', 'items']);
+        $this->getJson('/realtime/maritime')->assertStatus(200)->assertJsonStructure(['server_time', 'cards']);
+        $this->getJson('/realtime/news')->assertStatus(200)->assertJsonStructure(['server_time', 'items']);
+
         $this->actingAs($customer);
         $this->get('/admin/settings')->assertStatus(403);
         $this->get('/admin/users')->assertStatus(403);

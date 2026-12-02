@@ -101,12 +101,15 @@
 
         {{-- Leaflet Route & Tracking Points Map --}}
         <div class="lg:col-span-7 cosmic-card rounded-2xl p-5">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
                     <h3 class="text-sm font-bold text-white">Peta Rute &amp; Titik Pelacakan</h3>
-                    <p class="text-[11px] text-slate-400">Origin, destination, serta seluruh titik historis tracking event</p>
+                    <p class="text-[11px] text-slate-400">Origin, destination, serta seluruh titik historis tracking event (Zoom hingga level 21)</p>
                 </div>
-                <span class="text-xs text-cyan-300 font-medium">{{ $shipment->current_location_name }}</span>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-cyan-300 font-medium">{{ $shipment->current_location_name }}</span>
+                    <button type="button" onclick="detailMap.flyTo([{{ $shipment->current_latitude ?? $shipment->origin->latitude }}, {{ $shipment->current_longitude ?? $shipment->origin->longitude }}], 19, {duration:1.2})" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/85 hover:bg-fuchsia-500 text-[11px] font-semibold text-white">Zoom Atap (19)</button>
+                </div>
             </div>
             <div id="shipmentDetailMap" class="w-full h-[380px] rounded-xl overflow-hidden border border-white/10"></div>
         </div>
@@ -231,11 +234,12 @@
 
 @push('scripts')
 <script>
-const detailMap = L.map('shipmentDetailMap').setView([{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}], 4);
-const satLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 20, attribution: 'Google Satellite Hybrid' });
-const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
+const detailMap = L.map('shipmentDetailMap', { maxZoom: 21 }).setView([{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}], 4);
+const satLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: 'Google Satellite Hybrid HD' });
+const streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: 'Google Peta Perumahan' });
+const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors' });
 satLayer.addTo(detailMap);
-L.control.layers({ 'Google Satelit HD': satLayer, 'OpenStreetMap': osmLayer }).addTo(detailMap);
+L.control.layers({ 'Google Satelit HD (Zoom 21)': satLayer, 'Google Peta Perumahan': streetLayer, 'OpenStreetMap': osmLayer }).addTo(detailMap);
 
 const originPt = [{{ $shipment->origin->latitude }}, {{ $shipment->origin->longitude }}];
 const destPt = [{{ $shipment->destination->latitude }}, {{ $shipment->destination->longitude }}];

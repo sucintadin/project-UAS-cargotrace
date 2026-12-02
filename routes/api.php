@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ExceptionController;
 use App\Http\Controllers\Api\IntelligenceController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\ShipmentController;
+use App\Http\Controllers\Web\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -17,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/user', [AuthController::class, 'user']);
 
     Route::get('/dashboard/metrics', [IntelligenceController::class, 'dashboardMetrics']);
+    Route::get('/realtime/pulse', [DashboardController::class, 'realtimeOrbit']);
 
     Route::get('/shipments', [ShipmentController::class, 'index']);
     Route::post('/shipments', [ShipmentController::class, 'store'])->middleware('role:admin,operator');

@@ -30,6 +30,12 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/fleet-tracking', [DashboardController::class, 'fleetTracking'])->name('fleet.tracking');
     Route::get('/analytics', [DashboardController::class, 'analytics'])->name('analytics');
 
+    // Real-time 1-second telemetry JSON feeds (session-authenticated)
+    Route::get('/realtime/orbit', [DashboardController::class, 'realtimeOrbit'])->name('realtime.orbit');
+    Route::get('/realtime/fleet', [DashboardController::class, 'realtimeFleet'])->name('realtime.fleet');
+    Route::get('/realtime/maritime', [DashboardController::class, 'realtimeMaritime'])->name('realtime.maritime');
+    Route::get('/realtime/news', [DashboardController::class, 'realtimeNews'])->name('realtime.news');
+
     // Shipments
     Route::get('/shipments', [ShipmentWebController::class, 'index'])->name('shipments.index');
     Route::get('/shipments/create', [ShipmentWebController::class, 'create'])

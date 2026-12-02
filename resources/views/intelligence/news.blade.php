@@ -5,29 +5,87 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="cosmic-card rounded-2xl p-6">
-        <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-bold text-sky-300 uppercase">OPERATIONAL ADVISORIES</span>
-        <h2 class="text-xl font-bold text-white mt-2">Warta &amp; Buletin Rantai Pasok Global</h2>
-        <p class="text-xs text-slate-400 mt-1">Ringkasan kondisi koridor maritim, kepabeanan, dan gangguan cuaca utama.</p>
+    <div class="cosmic-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-bold text-sky-300 uppercase">OPERATIONAL ADVISORIES</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[11px] font-semibold text-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    LIVE WIRE 1s • <span id="newsClock" class="font-mono">{{ $serverTime }}</span>
+                </span>
+            </div>
+            <h2 class="text-xl font-bold text-white mt-2">Warta &amp; Buletin Rantai Pasok Global</h2>
+            <p class="text-xs text-slate-400 mt-1">Berita pelayaran internasional, pemantauan anomali, dan buletin koridor logistik diperbarui secara real-time setiap detik.</p>
+        </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div id="newsFeedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
         @foreach($bulletins as $item)
-            <div class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between">
+            <div class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between {{ !empty($item['is_live_flash']) ? 'border-cyan-400/50' : '' }}">
                 <div>
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-bold tracking-wider text-cyan-400 uppercase">{{ $item['category'] }}</span>
-                        <span class="text-[11px] text-slate-400">{{ $item['time'] }}</span>
+                        <span class="font-mono text-[11px] text-emerald-300">{{ $item['time'] }}</span>
                     </div>
                     <h3 class="text-base font-bold text-white mt-2">{{ $item['title'] }}</h3>
                     <p class="text-xs text-slate-300 mt-2 leading-relaxed">{{ $item['summary'] }}</p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span class="text-slate-400">Dampak: <strong class="text-slate-200">{{ $item['impact'] }}</strong></span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-purple-300">{{ $item['severity'] }}</span>
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs gap-2">
+                    <span class="text-slate-400 truncate">Dampak: <strong class="text-slate-200">{{ $item['impact'] }}</strong></span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-purple-300">{{ $item['severity'] }}</span>
+                        @if(!empty($item['url']))
+                            <a href="{{ $item['url'] }}" target="{{ str_starts_with($item['url'], 'http') ? '_blank' : '_self' }}" class="text-sky-400 hover:underline font-semibold">Buka &rarr;</a>
+                        @endif
+                    </div>
                 </div>
             </div>
         @endforeach
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+
+let newsInFlight = false;
+setInterval(async () => {
+    if (newsInFlight) return;
+    newsInFlight = true;
+    try {
+        const res = await fetch('{{ route("realtime.news") }}', { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById('newsClock').textContent = data.server_time;
+
+        const grid = document.getElementById('newsFeedGrid');
+        grid.innerHTML = data.items.map(item => `
+            <div class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between ${item.is_live_flash ? 'border-cyan-400/50' : ''}">
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold tracking-wider text-cyan-400 uppercase">${escapeHtml(item.category)}</span>
+                        <span class="font-mono text-[11px] text-emerald-300">${escapeHtml(item.time)}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white mt-2">${escapeHtml(item.title)}</h3>
+                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">${escapeHtml(item.summary)}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs gap-2">
+                    <span class="text-slate-400 truncate">Dampak: <strong class="text-slate-200">${escapeHtml(item.impact)}</strong></span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-purple-300">${escapeHtml(item.severity)}</span>
+                        ${item.url ? `<a href="${escapeHtml(item.url)}" target="${String(item.url).startsWith('http') ? '_blank' : '_self'}" class="text-sky-400 hover:underline font-semibold">Buka &rarr;</a>` : ''}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    } catch (e) {
+        // Silent retry
+    } finally {
+        newsInFlight = false;
+    }
+}, 1000);
+</script>
+@endpush
