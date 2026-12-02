@@ -14,7 +14,8 @@ RUN npm run build
 FROM php:8.4-cli
 
 COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_mysql pdo_sqlite mbstring zip bcmath intl opcache
+RUN install-php-extensions pdo_mysql pdo_sqlite mbstring zip bcmath intl opcache \
+    && echo "variables_order=EGPCS" > /usr/local/etc/php/conf.d/99-railway.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -29,8 +30,11 @@ COPY --from=frontend /app/public/build ./public/build
 RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache \
     && composer dump-autoload --optimize --no-dev --no-scripts \
-    && php artisan package:discover --ansi
+    && php artisan package:discover --ansi \
+    && cp docker/start.sh /usr/local/bin/start.sh \
+    && sed -i 's/\r$//' /usr/local/bin/start.sh \
+    && chmod +x /usr/local/bin/start.sh
 
-EXPOSE 8000
+EXPOSE 8080
 
-CMD ["sh", "-c", "php artisan config:clear && php artisan migrate --force --seed && php artisan serve --host=0.0.0.0 --port=${PORT:-8000}"]
+CMD ["/usr/local/bin/start.sh"]
