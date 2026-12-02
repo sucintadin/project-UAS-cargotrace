@@ -7,11 +7,9 @@ use App\Http\Controllers\Web\ExceptionWebController;
 use App\Http\Controllers\Web\MasterDataController;
 use App\Http\Controllers\Web\PublicPortalController;
 use App\Http\Controllers\Web\ShipmentWebController;
-use App\Models\CargoNotification;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : redirect()->route('login'));
+Route::get('/', [DashboardController::class, 'home'])->name('home');
 
 Route::get('/portal', [PublicPortalController::class, 'index'])->name('public.portal');
 
@@ -91,14 +89,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/locations/geocode', [MasterDataController::class, 'geocodeLookup'])->name('locations.geocode');
 
     // Notifications read action
-    Route::post('/notifications/read-all', function (Request $request) {
-        CargoNotification::query()
-            ->where('user_id', $request->user()->id)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
-
-        return back();
-    })->name('notifications.read-all');
+    Route::post('/notifications/read-all', [DashboardController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
 
     // Tata Kelola (Admin Only)
     Route::prefix('admin')->middleware('role:admin')->name('admin.')->group(function (): void {

@@ -26,6 +26,10 @@ class CargoTraceSeeder extends Seeder
 {
     public function run(): void
     {
+        if (User::query()->where('email', 'admin@cargotrace.io')->exists()) {
+            return;
+        }
+
         $password = Hash::make('password123');
 
         $admin = User::query()->create([

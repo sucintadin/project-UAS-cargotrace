@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\CargoNotification;
 use App\Services\DashboardMetricsService;
 use App\Services\ExternalIntelligenceService;
 use App\Services\RealtimeTelemetryService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -17,6 +19,23 @@ class DashboardController extends Controller
         private readonly ExternalIntelligenceService $externalService,
         private readonly RealtimeTelemetryService $realtimeService,
     ) {}
+
+    public function home(Request $request): RedirectResponse
+    {
+        return $request->user()
+            ? redirect()->route('dashboard')
+            : redirect()->route('login');
+    }
+
+    public function markAllNotificationsRead(Request $request): RedirectResponse
+    {
+        CargoNotification::query()
+            ->where('user_id', $request->user()->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return back();
+    }
 
     public function orbit(Request $request): View
     {
