@@ -43,16 +43,41 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
 fi
 chown -R www-data:www-data storage bootstrap/cache
 
-# Listen on PORT (if set) plus 8080 and 8000 so Railway proxy always reaches Nginx
-LISTEN_DIRECTIVES="    listen 8080 default_server;\n    listen 8000;"
+HAS_IPV6=0
+if [ -f /proc/net/if_inet6 ]; then
+    HAS_IPV6=1
+fi
+
+build_listen_lines() {
+    p="$1"
+    def="$2"
+    if [ "$def" = "1" ]; then
+        echo "    listen ${p} default_server;"
+        if [ "$HAS_IPV6" = "1" ]; then
+            echo "    listen [::]:${p} default_server ipv6only=on;"
+        fi
+    else
+        echo "    listen ${p};"
+        if [ "$HAS_IPV6" = "1" ]; then
+            echo "    listen [::]:${p} ipv6only=on;"
+        fi
+    fi
+}
+
+LISTEN_BLOCK=""
 if [ -n "${PORT:-}" ] && [ "$PORT" != "8080" ] && [ "$PORT" != "8000" ]; then
-    LISTEN_DIRECTIVES="    listen ${PORT} default_server;\n    listen 8080;\n    listen 8000;"
+    LISTEN_BLOCK="$(build_listen_lines "$PORT" 1)
+$(build_listen_lines 8080 0)
+$(build_listen_lines 8000 0)"
+else
+    LISTEN_BLOCK="$(build_listen_lines 8080 1)
+$(build_listen_lines 8000 0)"
 fi
 
 mkdir -p /etc/nginx/sites-available /etc/nginx/sites-enabled
 cat > /etc/nginx/sites-available/default <<EOF
 server {
-$(printf "$LISTEN_DIRECTIVES")
+${LISTEN_BLOCK}
     server_name _;
 
     root /var/www/html/public;
@@ -81,6 +106,6 @@ EOF
 ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
 nginx -t
 
-echo "Starting PHP-FPM and Nginx..."
+echo "Starting PHP-FPM and Nginx (IPv6=${HAS_IPV6})..."
 php-fpm -D
 exec nginx -g "daemon off;"
