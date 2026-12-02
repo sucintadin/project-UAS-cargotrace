@@ -336,7 +336,18 @@ function zoomToRooftopFromGlobe(route) {
     }, 200);
 }
 
-// --- Real 3D Earth Globe via Globe.gl (Solid Continuous Curves + Clear Direction) ---
+function deduplicateArcs(routes) {
+    const seen = new Map();
+    routes.forEach(r => {
+        const key = `${r.origin_lat},${r.origin_lng}->${r.dest_lat},${r.dest_lng}:${r.mode}`;
+        if (!seen.has(key) || r.has_exception || r.is_delayed) {
+            seen.set(key, r);
+        }
+    });
+    return Array.from(seen.values());
+}
+
+// --- Real 3D Earth Globe via Globe.gl (Crisp Solid Arcs Hugging the Sphere) ---
 function init3DGlobe() {
     const container = document.getElementById('globe3dContainer');
     if (typeof Globe === 'undefined') {
@@ -348,42 +359,39 @@ function init3DGlobe() {
         .width(container.clientWidth)
         .height(container.clientHeight)
         .backgroundColor('rgba(0,0,0,0)')
-        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
         .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
         .showAtmosphere(true)
-        .atmosphereColor('#8b5cf6')
-        .atmosphereAltitude(0.24)
-        .arcStartLat(d => d.origin_lat)
-        .arcStartLng(d => d.origin_lng)
-        .arcEndLat(d => d.dest_lat)
-        .arcEndLng(d => d.dest_lng)
+        .atmosphereColor('#7c3aed')
+        .atmosphereAltitude(0.22)
+        .arcStartLat(d => Number(d.origin_lat))
+        .arcStartLng(d => Number(d.origin_lng))
+        .arcEndLat(d => Number(d.dest_lat))
+        .arcEndLng(d => Number(d.dest_lng))
         .arcColor(d => d.has_exception
-            ? ['rgba(251, 113, 133, 0.95)', 'rgba(244, 63, 94, 0.75)']
-            : (d.mode === 'sea'
-                ? ['rgba(56, 189, 248, 0.95)', 'rgba(129, 140, 248, 0.78)']
-                : ['rgba(52, 211, 153, 0.95)', 'rgba(16, 185, 129, 0.78)']))
-        .arcAltitudeAutoScale(0.36)
-        .arcStroke(d => d.mode === 'sea' ? 0.75 : 0.6)
-        .arcDashLength(1)
-        .arcDashGap(0)
-        .pointLat(d => d.current_lat)
-        .pointLng(d => d.current_lng)
+            ? ['#fb7185', '#f43f5e']
+            : (d.mode === 'sea' ? ['#38bdf8', '#818cf8'] : ['#34d399', '#10b981']))
+        .arcAltitude(d => d.mode === 'sea' ? 0.14 : 0.05)
+        .arcStroke(null)
+        .pointLat(d => Number(d.current_lat))
+        .pointLng(d => Number(d.current_lng))
         .pointColor(d => d.has_exception ? '#fb7185' : (d.is_delayed ? '#fbbf24' : '#34d399'))
-        .pointAltitude(0.035)
-        .pointRadius(0.62)
-        .ringLat(d => d.current_lat)
-        .ringLng(d => d.current_lng)
+        .pointAltitude(0.006)
+        .pointRadius(0.32)
+        .ringLat(d => Number(d.current_lat))
+        .ringLng(d => Number(d.current_lng))
         .ringColor(d => d.has_exception ? '#fb7185' : (d.is_delayed ? '#fbbf24' : '#38bdf8'))
-        .ringMaxRadius(2.6)
-        .ringPropagationSpeed(2.0)
-        .ringRepeatPeriod(1000)
+        .ringMaxRadius(2.2)
+        .ringPropagationSpeed(1.8)
+        .ringRepeatPeriod(1100)
         .labelsData(buildHubLabels(filteredRoutes()))
-        .labelLat(d => d.lat)
-        .labelLng(d => d.lng)
+        .labelLat(d => Number(d.lat))
+        .labelLng(d => Number(d.lng))
         .labelText(d => d.name)
-        .labelSize(1.05)
-        .labelDotRadius(0.35)
-        .labelColor(() => 'rgba(226, 232, 240, 0.88)')
+        .labelSize(0.7)
+        .labelAltitude(0.01)
+        .labelDotRadius(0.24)
+        .labelColor(() => 'rgba(226, 232, 240, 0.9)')
         .labelResolution(2)
         .pointLabel(d => `
             <div style="background:rgba(11,9,32,0.94);border:1px solid rgba(56,189,248,0.45);padding:9px 11px;border-radius:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:11px;color:#fff;">
@@ -403,14 +411,19 @@ function init3DGlobe() {
             document.getElementById('giLink').href = d.url;
             document.getElementById('giZoomBtn').onclick = () => zoomToRooftopFromGlobe(d);
             box.classList.remove('hidden');
-            globeInstance.pointOfView({ lat: d.current_lat, lng: d.current_lng, altitude: 1.25 }, 800);
+            globeInstance.pointOfView({ lat: d.current_lat, lng: d.current_lng, altitude: 1.35 }, 800);
         });
 
-    globeInstance.controls().autoRotate = true;
-    globeInstance.controls().autoRotateSpeed = 0.5;
-    globeInstance.pointOfView({ lat: 14, lng: 90, altitude: 2.05 });
+    const controls = globeInstance.controls();
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.45;
+    controls.minDistance = 160;
+    controls.maxDistance = 420;
 
     updateGlobeData();
+    setTimeout(() => {
+        globeInstance.pointOfView({ lat: 16, lng: 102, altitude: 2.15 }, 0);
+    }, 60);
 
     window.addEventListener('resize', () => {
         if (globeInstance && container.clientWidth > 0) {
@@ -422,7 +435,11 @@ function init3DGlobe() {
 function updateGlobeData() {
     if (!globeInstance) return;
     const routes = filteredRoutes();
-    globeInstance.arcsData(routes).pointsData(routes).ringsData(routes.slice(0, 24)).labelsData(buildHubLabels(routes));
+    globeInstance
+        .arcsData(deduplicateArcs(routes))
+        .pointsData(routes)
+        .ringsData(routes.slice(0, 18))
+        .labelsData(buildHubLabels(routes));
 }
 
 function makeDirectionalIcon(r) {
