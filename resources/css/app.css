@@ -31,33 +31,35 @@
 
 .cosmic-bg {
     background:
-        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.16) 0%, transparent 42%),
-        radial-gradient(circle at 18% 82%, rgba(14, 165, 233, 0.10) 0%, transparent 45%),
-        radial-gradient(circle at 50% 0%, rgba(79, 70, 229, 0.12) 0%, transparent 55%),
+        radial-gradient(circle at 86% 20%, rgba(192, 132, 252, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 18% 82%, rgba(14, 165, 233, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.16) 0%, transparent 55%),
         linear-gradient(180deg, #070615 0%, #0b0820 55%, #060512 100%);
 }
 
 .cosmic-card {
-    background: rgba(15, 13, 38, 0.72);
-    border: 1px solid rgba(167, 139, 250, 0.16);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 8px 32px rgba(3, 2, 12, 0.45);
+    background: rgba(13, 11, 36, 0.24);
+    border: 1px solid rgba(167, 139, 250, 0.22);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 8px 32px rgba(3, 2, 12, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .cosmic-card-hover {
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .cosmic-card-hover:hover {
-    border-color: rgba(168, 85, 247, 0.42);
-    box-shadow: 0 10px 36px rgba(139, 92, 246, 0.16);
+    background: rgba(17, 15, 44, 0.34);
+    border-color: rgba(168, 85, 247, 0.45);
+    box-shadow: 0 10px 36px rgba(139, 92, 246, 0.18);
 }
 
 .cosmic-sidebar {
-    background: rgba(10, 8, 29, 0.94);
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(18px);
+    background: rgba(10, 8, 29, 0.54);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .nav-pill-active {
@@ -68,8 +70,8 @@
 }
 
 .cosmic-input {
-    background: rgba(12, 10, 32, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(12, 10, 32, 0.48);
+    border: 1px solid rgba(148, 163, 184, 0.24);
     color: #f8fafc;
     border-radius: 0.75rem;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;

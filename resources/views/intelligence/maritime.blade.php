@@ -93,7 +93,7 @@
                     </span>
                 </div>
 
-                <div class="mt-4 rounded-xl bg-black/30 border border-white/5 p-4 flex items-center justify-between gap-4">
+                <div class="mt-4 rounded-xl bg-black/15 border border-white/10 p-4 flex items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-sky-500/15 flex items-center justify-center text-sky-400 text-xl">
                             @if($port['icon'] === 'sun') &#9728;

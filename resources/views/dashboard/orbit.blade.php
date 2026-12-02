@@ -172,7 +172,7 @@
         </div>
 
         {{-- 3D Earth Cosmic Globe (Globe.gl WebGL) --}}
-        <div id="globeWrapper" class="mt-4 relative rounded-2xl overflow-hidden border border-purple-500/20 bg-gradient-to-b from-[#07051a] via-[#040312] to-[#08051c] h-[490px]">
+        <div id="globeWrapper" class="mt-4 relative rounded-2xl overflow-hidden border border-purple-500/20 bg-[#050414]/25 h-[490px]">
             <div id="globe3dContainer" class="w-full h-full"></div>
 
             {{-- Floating Selected Shipment Telemetry Overlay --}}
