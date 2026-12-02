@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\CargoNotification;
+use App\Models\Shipment;
 use App\Services\DashboardMetricsService;
 use App\Services\ExternalIntelligenceService;
 use App\Services\RealtimeTelemetryService;
@@ -132,5 +133,12 @@ class DashboardController extends Controller
     public function realtimeNews(Request $request): JsonResponse
     {
         return response()->json($this->realtimeService->getLiveNewsFeed($request->user()));
+    }
+
+    public function realtimeShipment(Shipment $shipment): JsonResponse
+    {
+        $this->authorize('view', $shipment);
+
+        return response()->json($this->realtimeService->getShipmentPulse($shipment));
     }
 }

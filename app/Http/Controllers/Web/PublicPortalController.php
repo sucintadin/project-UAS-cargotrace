@@ -4,11 +4,17 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Shipment;
+use App\Services\RealtimeTelemetryService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PublicPortalController extends Controller
 {
+    public function __construct(
+        private readonly RealtimeTelemetryService $realtimeService,
+    ) {}
+
     public function index(Request $request): View
     {
         $queryNumber = trim((string) $request->query('tracking_number', ''));
@@ -30,6 +36,17 @@ class PublicPortalController extends Controller
             'queryNumber' => $queryNumber,
             'shipment' => $shipment,
             'sampleNumbers' => $sampleNumbers,
+            'initialPulse' => $shipment ? $this->realtimeService->getShipmentPulse($shipment) : null,
         ]);
+    }
+
+    public function pulse(string $shipmentNumber): JsonResponse
+    {
+        $shipment = Shipment::query()
+            ->with(['origin', 'destination', 'carrier'])
+            ->where('shipment_number', $shipmentNumber)
+            ->firstOrFail();
+
+        return response()->json($this->realtimeService->getShipmentPulse($shipment));
     }
 }

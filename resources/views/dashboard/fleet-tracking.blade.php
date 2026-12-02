@@ -12,33 +12,34 @@
                 <div class="flex flex-wrap items-center gap-2.5">
                     <h2 class="text-base font-bold text-white">Global Fleet Radar</h2>
                     <span class="px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-[11px] font-medium text-purple-200">
-                        Satelit HD Zoom Level 18-21 (Lihat Perumahan &amp; Atap Rumah)
+                        Peta Jalan Asli &amp; Satelit HD Zoom 21
                     </span>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                         LIVE <span id="fleetLiveClock" class="font-mono">{{ $serverTime }}</span>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1">Beralih layer di pojok kanan atas: Google Satelit HD, Google Peta Perumahan, atau Esri Aerial</p>
+                <p class="text-xs text-slate-400 mt-1">Garis padat menunjukkan rute Asal &rarr; Posisi Saat Ini (Cyan) &rarr; Tujuan (Ungu) beserta arah panah hidup.</p>
             </div>
             <div class="flex items-center gap-4 text-xs text-slate-300">
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> In Transit</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Delayed</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[3px] bg-sky-400 rounded"></span> Sudah Ditempuh</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[3px] bg-fuchsia-500 rounded"></span> Menuju Tujuan</span>
             </div>
         </div>
 
-        {{-- Quick Zoom Level Toolbar --}}
+        {{-- Map Layer & Quick Zoom Toolbar --}}
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] text-slate-400 mr-1">Level Zoom:</span>
-                <button type="button" onclick="fleetMap.setZoom(2)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200">Dunia (2)</button>
-                <button type="button" onclick="fleetMap.setZoom(12)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200">Kota (12)</button>
-                <button type="button" onclick="fleetMap.setZoom(18)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200">Perumahan (18)</button>
-                <button type="button" onclick="zoomSelectedToRooftop()" class="px-3 py-1 rounded-lg bg-fuchsia-600/85 hover:bg-fuchsia-500 border border-fuchsia-300/40 text-[11px] font-semibold text-white">Atap Rumah HD (19)</button>
-                <button type="button" onclick="fleetMap.setZoom(20)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/30 text-[11px] text-sky-200">Ultra HD (20)</button>
+                <button type="button" onclick="switchFleetBase('street')" id="fleetBtnStreet" class="px-2.5 py-1 rounded-lg bg-sky-600/90 border border-sky-300/40 text-[11px] font-semibold text-white">Peta Jalan Asli</button>
+                <button type="button" onclick="switchFleetBase('sat')" id="fleetBtnSat" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] text-slate-200">Satelit HD + Label</button>
+                <button type="button" onclick="switchFleetBase('osm')" id="fleetBtnOsm" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] text-slate-200">OpenStreetMap</button>
+                <span class="text-slate-600 mx-0.5">|</span>
+                <button type="button" onclick="fleetMap.setZoom(2)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200">Dunia</button>
+                <button type="button" onclick="fleetMap.setZoom(12)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200">Kota</button>
+                <button type="button" onclick="zoomSelectedToRooftop()" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/85 hover:bg-fuchsia-500 border border-fuchsia-300/40 text-[11px] font-semibold text-white">Atap Rumah (19)</button>
             </div>
             <label class="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
-                <input id="followTargetToggle" type="checkbox" class="rounded bg-white/10 border-white/20 text-sky-500">
+                <input id="followTargetToggle" type="checkbox" checked class="rounded bg-white/10 border-white/20 text-sky-500">
                 <span>Ikuti Pergerakan Target (1s)</span>
             </label>
         </div>
@@ -49,17 +50,17 @@
     </div>
 
     {{-- Right Active Vessels & Convoys Panel --}}
-    <div class="xl:col-span-4 cosmic-card rounded-2xl p-5 flex flex-col max-h-[680px]">
+    <div class="xl:col-span-4 cosmic-card rounded-2xl p-5 flex flex-col max-h-[690px]">
         <div class="mb-3">
             <h2 class="text-base font-bold text-white">Active Vessels &amp; Convoys</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Klik pengiriman untuk zoom langsung ke atap rumah / dermaga (Level 19)</p>
+            <p class="text-xs text-slate-400 mt-0.5">Klik pengiriman untuk melihat rute penuh Asal &rarr; Tujuan &amp; zoom lokasi terkini</p>
         </div>
 
         <div class="flex-1 overflow-y-auto space-y-2.5 pr-1" id="fleetListContainer">
             @foreach($fleetData as $idx => $item)
                 <div onclick="focusFleetShipment({{ $item['id'] }}, this)"
                      data-shipment-id="{{ $item['id'] }}"
-                     class="fleet-card cursor-pointer rounded-xl p-3.5 bg-white/[0.03] hover:bg-white/[0.06] border transition {{ $idx === 0 ? 'border-fuchsia-400/70 bg-fuchsia-500/10 shadow-[0_0_20px_rgba(217,70,239,0.2)]' : 'border-white/10' }}">
+                     class="fleet-card cursor-pointer rounded-xl p-3.5 bg-white/[0.04] hover:bg-white/[0.08] border transition {{ $idx === 0 ? 'border-fuchsia-400/70 bg-fuchsia-500/10 shadow-[0_0_20px_rgba(217,70,239,0.2)]' : 'border-white/10' }}">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-white">{{ $item['shipment_number'] }}</span>
                         @if($item['is_delayed'])
@@ -75,9 +76,12 @@
                     <div class="text-xs text-slate-200 font-medium mt-1.5 truncate">
                         {{ $item['origin_city'] }} &rarr; {{ $item['dest_city'] }}
                     </div>
+                    <div class="mt-2 w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" data-prog-bar="{{ $item['id'] }}" style="width: {{ $item['progress_pct'] }}%"></div>
+                    </div>
                     <div class="flex items-center justify-between mt-2 text-[11px]">
                         <span class="text-slate-400">{{ $item['carrier'] }} • <span class="font-mono text-emerald-300" data-speed-id="{{ $item['id'] }}">{{ $item['speed_label'] }}</span></span>
-                        <span class="text-sky-400 font-semibold">Zoom Atap (19) &rarr;</span>
+                        <span class="text-sky-400 font-semibold" data-rem-id="{{ $item['id'] }}">{{ $item['progress_pct'] }}% • {{ $item['remaining_km'] }} km</span>
                     </div>
                 </div>
             @endforeach
@@ -93,82 +97,111 @@ let selectedShipmentId = fleetItems.length ? fleetItems[0].id : null;
 
 const fleetMap = L.map('fleetSatelliteMap', { center: [24, -15], zoom: 2, maxZoom: 21 });
 
-const googleSatHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-    maxNativeZoom: 20, maxZoom: 21, attribution: 'Google Satellite Hybrid HD'
-});
-const googleStreets = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-    maxNativeZoom: 20, maxZoom: 21, attribution: 'Google Peta Perumahan'
-});
-const esriAerial = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxNativeZoom: 19, maxZoom: 21, attribution: 'Esri World Imagery'
-});
-const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors'
-});
+const fleetBaseLayers = {
+    street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Maps (Peta Jalan Asli)'
+    }),
+    sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid HD'
+    }),
+    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors'
+    })
+};
 
-googleSatHybrid.addTo(fleetMap);
-L.control.layers({
-    'Google Satelit HD (Zoom 21)': googleSatHybrid,
-    'Google Peta Perumahan': googleStreets,
-    'Esri Aerial': esriAerial,
-    'OpenStreetMap': osmLayer
-}).addTo(fleetMap);
+fleetBaseLayers.sat.addTo(fleetMap);
+
+function switchFleetBase(key) {
+    Object.values(fleetBaseLayers).forEach(l => { if (fleetMap.hasLayer(l)) fleetMap.removeLayer(l); });
+    fleetBaseLayers[key].addTo(fleetMap);
+    ['street', 'sat', 'osm'].forEach(k => {
+        const el = document.getElementById('fleetBtn' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (el) {
+            el.className = k === key
+                ? 'px-2.5 py-1 rounded-lg bg-sky-600/90 border border-sky-300/40 text-[11px] font-semibold text-white'
+                : 'px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] text-slate-200';
+        }
+    });
+}
+switchFleetBase('sat');
 
 const markerMap = {};
+const completedLineMap = {};
+const remainingLineMap = {};
+const endpointLayer = L.layerGroup().addTo(fleetMap);
+
+function makeFleetIcon(item) {
+    const bg = item.is_delayed ? 'linear-gradient(135deg,#f43f5e,#be123c)' : 'linear-gradient(135deg,#0ea5e9,#10b981)';
+    const deg = item.heading_deg || 0;
+    return L.divIcon({
+        html: `<div style="width:30px;height:30px;border-radius:9999px;background:${bg};border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 14px rgba(56,189,248,0.85);transform:rotate(${deg}deg);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
+        </div>`,
+        className: '',
+        iconSize: [30, 30],
+        iconAnchor: [15, 15]
+    });
+}
 
 function buildPopupHtml(item) {
     return `
-        <div class="text-xs min-w-[220px]">
+        <div class="text-xs min-w-[230px]">
             <div class="font-bold text-white text-sm">${item.shipment_number}</div>
-            <div class="text-slate-300 mt-1">${item.origin_city} &rarr; ${item.dest_city}</div>
-            <div class="text-cyan-300 mt-1">${item.current_location}</div>
-            <div class="text-emerald-300 font-mono text-[11px] mt-1">${item.speed_label || ''} • HDG ${item.heading_deg || 0}&deg;</div>
-            <div class="text-slate-400 font-mono text-[10px] mt-0.5">${Number(item.current_lat).toFixed(6)}, ${Number(item.current_lng).toFixed(6)}</div>
+            <div class="text-slate-200 mt-1"><b>Asal:</b> ${item.origin_city}</div>
+            <div class="text-emerald-300"><b>Tujuan:</b> ${item.dest_city}</div>
+            <div class="text-cyan-300 mt-1.5">Sudah sampai: <b>${item.progress_pct}%</b> (Sisa ${item.remaining_km} km)</div>
+            <div class="text-emerald-300 font-mono text-[11px] mt-0.5">${item.speed_label || ''} • Arah ${item.heading_deg || 0}&deg;</div>
+            <div class="text-slate-400 font-mono text-[10px] mt-0.5">GPS: ${Number(item.current_lat).toFixed(5)}, ${Number(item.current_lng).toFixed(5)}</div>
             <div class="mt-2 flex items-center gap-2">
                 <button onclick="fleetMap.flyTo([${item.current_lat}, ${item.current_lng}], 19, {duration:1.1})" class="px-2 py-1 rounded bg-fuchsia-600 text-white text-[11px] font-semibold">Zoom Atap (19)</button>
-                <a href="${item.url}" class="text-sky-400 font-semibold hover:underline">Timeline &rarr;</a>
+                <a href="${item.url}" class="text-sky-400 font-semibold hover:underline">Detail &rarr;</a>
             </div>
         </div>
     `;
 }
 
 fleetItems.forEach(item => {
-    L.polyline([[item.origin_lat, item.origin_lng], [item.dest_lat, item.dest_lng]], {
-        color: '#ec4899',
-        weight: 2,
-        dashArray: '6, 6',
-        opacity: 0.72
+    const completedLine = L.polyline([[item.origin_lat, item.origin_lng], [item.current_lat, item.current_lng]], {
+        color: '#38bdf8', weight: 3.5, opacity: 0.92
     }).addTo(fleetMap);
 
-    const iconHtml = `
-        <div style="width:30px;height:30px;border-radius:9999px;background:${item.is_delayed ? 'linear-gradient(135deg,#f43f5e,#9333ea)' : 'linear-gradient(135deg,#a855f7,#ec4899)'};border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;box-shadow:0 0 14px rgba(236,72,153,0.8);">
-            ${item.mode === 'sea' ? '&#9875;' : '&#128666;'}
-        </div>
-    `;
+    const remainingLine = L.polyline([[item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]], {
+        color: item.is_delayed ? '#fb7185' : '#d946ef', weight: 2.5, opacity: 0.72
+    }).addTo(fleetMap);
 
-    const customIcon = L.divIcon({
-        html: iconHtml,
-        className: '',
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
-    });
-
-    const marker = L.marker([item.current_lat, item.current_lng], { icon: customIcon }).addTo(fleetMap);
+    const marker = L.marker([item.current_lat, item.current_lng], { icon: makeFleetIcon(item) }).addTo(fleetMap);
     marker.bindPopup(buildPopupHtml(item));
+
+    completedLineMap[item.id] = completedLine;
+    remainingLineMap[item.id] = remainingLine;
     markerMap[item.id] = marker;
 });
+
+function showEndpointsFor(item) {
+    endpointLayer.clearLayers();
+    if (!item) return;
+    L.circleMarker([item.origin_lat, item.origin_lng], {
+        radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1
+    }).addTo(endpointLayer).bindTooltip(`ASAL: ${item.origin_name}`, { permanent: true, direction: 'top' });
+
+    L.circleMarker([item.dest_lat, item.dest_lng], {
+        radius: 8, color: '#fff', weight: 2, fillColor: '#10b981', fillOpacity: 1
+    }).addTo(endpointLayer).bindTooltip(`TUJUAN: ${item.dest_name}`, { permanent: true, direction: 'top' });
+}
 
 function focusFleetShipment(id, cardEl) {
     selectedShipmentId = id;
     document.querySelectorAll('.fleet-card').forEach(el => {
-        el.className = 'fleet-card cursor-pointer rounded-xl p-3.5 bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 transition';
+        el.className = 'fleet-card cursor-pointer rounded-xl p-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition';
     });
     if (cardEl) {
         cardEl.className = 'fleet-card cursor-pointer rounded-xl p-3.5 bg-fuchsia-500/10 border border-fuchsia-400/70 shadow-[0_0_20px_rgba(217,70,239,0.2)] transition';
     }
+    const item = fleetItems.find(x => x.id === id);
+    showEndpointsFor(item);
     const marker = markerMap[id];
     if (marker) {
-        fleetMap.flyTo(marker.getLatLng(), 19, { duration: 1.3 });
+        fleetMap.flyTo(marker.getLatLng(), 14, { duration: 1.1 });
         marker.openPopup();
     }
 }
@@ -182,6 +215,8 @@ function zoomSelectedToRooftop() {
     }
 }
 
+if (fleetItems.length) showEndpointsFor(fleetItems[0]);
+
 // --- Real-Time 1-Second Live Fleet Position Poll ---
 let fleetInFlight = false;
 setInterval(async () => {
@@ -192,6 +227,7 @@ setInterval(async () => {
         if (!res.ok) return;
         const data = await res.json();
         document.getElementById('fleetLiveClock').textContent = data.server_time;
+        fleetItems = data.items;
 
         const follow = document.getElementById('followTargetToggle').checked;
 
@@ -199,6 +235,7 @@ setInterval(async () => {
             const marker = markerMap[item.id];
             if (marker) {
                 marker.setLatLng([item.current_lat, item.current_lng]);
+                marker.setIcon(makeFleetIcon(item));
                 if (marker.isPopupOpen()) {
                     marker.setPopupContent(buildPopupHtml(item));
                 }
@@ -206,8 +243,18 @@ setInterval(async () => {
                     fleetMap.panTo([item.current_lat, item.current_lng], { animate: true });
                 }
             }
+            if (completedLineMap[item.id]) {
+                completedLineMap[item.id].setLatLngs([[item.origin_lat, item.origin_lng], [item.current_lat, item.current_lng]]);
+            }
+            if (remainingLineMap[item.id]) {
+                remainingLineMap[item.id].setLatLngs([[item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]]);
+            }
             const speedEl = document.querySelector(`[data-speed-id="${item.id}"]`);
             if (speedEl) speedEl.textContent = item.speed_label;
+            const remEl = document.querySelector(`[data-rem-id="${item.id}"]`);
+            if (remEl) remEl.textContent = `${item.progress_pct}% • ${item.remaining_km} km`;
+            const barEl = document.querySelector(`[data-prog-bar="${item.id}"]`);
+            if (barEl) barEl.style.width = item.progress_pct + '%';
         });
     } catch (e) {
         // Silent retry next second

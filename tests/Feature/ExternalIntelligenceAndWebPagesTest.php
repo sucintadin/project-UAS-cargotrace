@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Shipment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -59,6 +60,14 @@ class ExternalIntelligenceAndWebPagesTest extends TestCase
         $this->getJson('/realtime/fleet')->assertStatus(200)->assertJsonStructure(['server_time', 'items']);
         $this->getJson('/realtime/maritime')->assertStatus(200)->assertJsonStructure(['server_time', 'cards']);
         $this->getJson('/realtime/news')->assertStatus(200)->assertJsonStructure(['server_time', 'items']);
+
+        $sampleShipment = Shipment::query()->firstOrFail();
+        $this->getJson("/realtime/shipments/{$sampleShipment->id}")
+            ->assertStatus(200)
+            ->assertJsonStructure(['server_time', 'current_lat', 'current_lng', 'heading_deg', 'progress_pct', 'remaining_km']);
+        $this->getJson("/portal/pulse/{$sampleShipment->shipment_number}")
+            ->assertStatus(200)
+            ->assertJsonStructure(['server_time', 'current_lat', 'current_lng', 'heading_deg', 'progress_pct', 'remaining_km']);
 
         $this->actingAs($customer);
         $this->get('/admin/settings')->assertStatus(403);

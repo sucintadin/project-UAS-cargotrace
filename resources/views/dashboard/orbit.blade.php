@@ -127,7 +127,7 @@
                         Live Telemetri • <span id="radarPulseTime">{{ $serverTime }}</span>
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1.5">Beralih antara Bola Dunia 3D Kosmik dan Peta Satelit HD untuk zoom detail hingga atap rumah, perumahan, dan dermaga.</p>
+                <p class="text-xs text-slate-400 mt-1.5">Beralih antara Bola Dunia 3D Kosmik dan Peta Asli / Satelit HD untuk melacak posisi dan arah rute hingga atap rumah.</p>
             </div>
 
             <div class="flex flex-col items-start xl:items-end gap-2">
@@ -163,47 +163,51 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-300">
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[2px] bg-sky-400"></span> Laut</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[2px] bg-emerald-400"></span> Darat</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[2px] bg-sky-400"></span> Laut (Padat)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[2px] bg-emerald-400"></span> Darat (Padat)</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Tepat waktu</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Terlambat</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Pengecualian</span>
             </div>
         </div>
 
-        {{-- 3D Earth Cosmic Globe (Globe.gl WebGL) --}}
+        {{-- 3D Earth Cosmic Globe (Solid Glowing Curves + Port Labels) --}}
         <div id="globeWrapper" class="mt-4 relative rounded-2xl overflow-hidden border border-purple-500/20 bg-[#050414]/25 h-[490px]">
             <div id="globe3dContainer" class="w-full h-full"></div>
 
             {{-- Floating Selected Shipment Telemetry Overlay --}}
-            <div id="globeInspector" class="hidden absolute top-4 left-4 z-20 cosmic-card rounded-2xl p-4 w-72 text-xs">
+            <div id="globeInspector" class="hidden absolute top-4 left-4 z-20 cosmic-card rounded-2xl p-4 w-80 text-xs">
                 <div class="flex items-center justify-between">
                     <span id="giNumber" class="font-bold font-mono text-white text-sm"></span>
                     <button onclick="document.getElementById('globeInspector').classList.add('hidden')" class="text-slate-400 hover:text-white text-base">&times;</button>
                 </div>
-                <div id="giRoute" class="text-slate-300 mt-1"></div>
+                <div id="giRoute" class="text-slate-200 font-semibold mt-1"></div>
                 <div id="giMeta" class="text-cyan-300 mt-1 font-medium"></div>
-                <div id="giCoords" class="text-[11px] font-mono text-slate-400 mt-1"></div>
+                <div id="giProgress" class="text-emerald-300 mt-1 font-mono text-[11px]"></div>
+                <div id="giCoords" class="text-[11px] font-mono text-slate-400 mt-0.5"></div>
                 <div class="mt-3 flex items-center gap-2">
                     <button id="giZoomBtn" type="button" class="btn-cosmic-primary flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-semibold text-white">
-                        Zoom Atap Rumah (19)
+                        Lacak di Peta Asli (19)
                     </button>
                     <a id="giLink" href="#" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white">Detail</a>
                 </div>
             </div>
 
             <div class="absolute bottom-3 left-4 text-[11px] text-slate-400 pointer-events-none">
-                Seret bola bumi untuk memutar 360&deg; • Scroll untuk zoom • Klik beacon kapal/truk untuk Zoom Atap Rumah HD
+                Garis padat tanpa putus menunjukkan rute Asal &rarr; Tujuan • Klik titik kapal/truk untuk melacak progres &amp; buka Peta Asli HD
             </div>
         </div>
 
-        {{-- Leaflet Satellite HD Map (Zoom Level 1-21 Rooftop Detail) --}}
-        <div id="satelliteWrapper" class="mt-4 hidden relative rounded-2xl overflow-hidden border border-purple-500/25 h-[490px]">
+        {{-- Leaflet Real & Satellite HD Map --}}
+        <div id="satelliteWrapper" class="mt-4 hidden relative rounded-2xl overflow-hidden border border-purple-500/25 h-[510px]">
             <div class="absolute top-3 left-14 z-[500] flex flex-wrap items-center gap-1.5">
-                <button onclick="setOrbitZoomLevel(2)" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-sky-500/30">Dunia (2)</button>
-                <button onclick="setOrbitZoomLevel(12)" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-sky-500/30">Kota (12)</button>
-                <button onclick="setOrbitZoomLevel(18)" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-sky-500/30">Perumahan (18)</button>
-                <button onclick="setOrbitZoomLevel(19)" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/90 border border-fuchsia-300/40 text-[11px] font-semibold text-white">Atap Rumah HD (19)</button>
+                <button type="button" onclick="switchOrbitBase('street')" id="orbitLayerStreet" class="px-2.5 py-1 rounded-lg bg-sky-600/90 border border-sky-300/40 text-[11px] font-semibold text-white">Peta Jalan Asli</button>
+                <button type="button" onclick="switchOrbitBase('sat')" id="orbitLayerSat" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-white/15">Satelit HD + Label</button>
+                <button type="button" onclick="switchOrbitBase('osm')" id="orbitLayerOsm" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-white/15">OpenStreetMap</button>
+                <span class="text-slate-500 mx-0.5">|</span>
+                <button type="button" onclick="setOrbitZoomLevel(2)" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-sky-500/30">Dunia (2)</button>
+                <button type="button" onclick="setOrbitZoomLevel(12)" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-sky-500/30">Kota (12)</button>
+                <button type="button" onclick="setOrbitZoomLevel(19)" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/90 border border-fuchsia-300/40 text-[11px] font-semibold text-white">Atap Rumah (19)</button>
             </div>
             <div id="orbitSatelliteMap" class="w-full h-full"></div>
         </div>
@@ -222,6 +226,10 @@ let globeInstance = null;
 let orbitMap = null;
 let orbitArcLayer = null;
 let orbitMarkerMap = {};
+let orbitCompletedLineMap = {};
+let orbitRemainingLineMap = {};
+let orbitBaseLayers = {};
+let currentOrbitBase = 'sat';
 
 function filteredRoutes() {
     return orbitRoutes.filter(r => {
@@ -231,6 +239,19 @@ function filteredRoutes() {
         if (activeFilter === 'exception') return r.has_exception;
         return true;
     });
+}
+
+function buildHubLabels(routes) {
+    const map = new Map();
+    routes.forEach(r => {
+        if (!map.has(r.origin_name)) {
+            map.set(r.origin_name, { lat: r.origin_lat, lng: r.origin_lng, name: r.origin_name, color: '#38bdf8' });
+        }
+        if (!map.has(r.destination_name)) {
+            map.set(r.destination_name, { lat: r.dest_lat, lng: r.dest_lng, name: r.destination_name, color: '#34d399' });
+        }
+    });
+    return Array.from(map.values());
 }
 
 function setRouteFilter(filter) {
@@ -288,18 +309,34 @@ function setOrbitZoomLevel(z) {
     if (orbitMap) orbitMap.setZoom(z);
 }
 
+function switchOrbitBase(key) {
+    if (!orbitMap || !orbitBaseLayers[key]) return;
+    Object.values(orbitBaseLayers).forEach(l => { if (orbitMap.hasLayer(l)) orbitMap.removeLayer(l); });
+    orbitBaseLayers[key].addTo(orbitMap);
+    currentOrbitBase = key;
+    ['street', 'sat', 'osm'].forEach(k => {
+        const el = document.getElementById('orbitLayer' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (el) {
+            el.className = k === key
+                ? 'px-2.5 py-1 rounded-lg bg-sky-600/90 border border-sky-300/40 text-[11px] font-semibold text-white'
+                : 'px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-white/15';
+        }
+    });
+}
+
 function zoomToRooftopFromGlobe(route) {
     setRadarMode('satellite');
+    switchOrbitBase('sat');
     setTimeout(() => {
         if (orbitMap) {
-            orbitMap.flyTo([route.current_lat, route.current_lng], 19, { duration: 1.4 });
+            orbitMap.flyTo([route.current_lat, route.current_lng], 19, { duration: 1.3 });
             const marker = orbitMarkerMap[route.id];
             if (marker) marker.openPopup();
         }
-    }, 180);
+    }, 200);
 }
 
-// --- Real 3D Earth Globe via Globe.gl ---
+// --- Real 3D Earth Globe via Globe.gl (Solid Continuous Curves + Clear Direction) ---
 function init3DGlobe() {
     const container = document.getElementById('globe3dContainer');
     if (typeof Globe === 'undefined') {
@@ -321,36 +358,47 @@ function init3DGlobe() {
         .arcEndLat(d => d.dest_lat)
         .arcEndLng(d => d.dest_lng)
         .arcColor(d => d.has_exception
-            ? ['#fb7185', '#f43f5e']
-            : (d.mode === 'sea' ? ['#38bdf8', '#818cf8'] : ['#34d399', '#10b981']))
-        .arcAltitudeAutoScale(0.38)
-        .arcStroke(d => d.mode === 'sea' ? 0.65 : 0.45)
-        .arcDashLength(0.42)
-        .arcDashGap(0.22)
-        .arcDashAnimateTime(1700)
+            ? ['rgba(251, 113, 133, 0.95)', 'rgba(244, 63, 94, 0.75)']
+            : (d.mode === 'sea'
+                ? ['rgba(56, 189, 248, 0.95)', 'rgba(129, 140, 248, 0.78)']
+                : ['rgba(52, 211, 153, 0.95)', 'rgba(16, 185, 129, 0.78)']))
+        .arcAltitudeAutoScale(0.36)
+        .arcStroke(d => d.mode === 'sea' ? 0.75 : 0.6)
+        .arcDashLength(1)
+        .arcDashGap(0)
         .pointLat(d => d.current_lat)
         .pointLng(d => d.current_lng)
         .pointColor(d => d.has_exception ? '#fb7185' : (d.is_delayed ? '#fbbf24' : '#34d399'))
-        .pointAltitude(0.03)
-        .pointRadius(0.55)
+        .pointAltitude(0.035)
+        .pointRadius(0.62)
         .ringLat(d => d.current_lat)
         .ringLng(d => d.current_lng)
         .ringColor(d => d.has_exception ? '#fb7185' : (d.is_delayed ? '#fbbf24' : '#38bdf8'))
-        .ringMaxRadius(2.8)
-        .ringPropagationSpeed(2.2)
-        .ringRepeatPeriod(950)
+        .ringMaxRadius(2.6)
+        .ringPropagationSpeed(2.0)
+        .ringRepeatPeriod(1000)
+        .labelsData(buildHubLabels(filteredRoutes()))
+        .labelLat(d => d.lat)
+        .labelLng(d => d.lng)
+        .labelText(d => d.name)
+        .labelSize(1.05)
+        .labelDotRadius(0.35)
+        .labelColor(() => 'rgba(226, 232, 240, 0.88)')
+        .labelResolution(2)
         .pointLabel(d => `
-            <div style="background:rgba(11,9,32,0.92);border:1px solid rgba(168,85,247,0.45);padding:8px 10px;border-radius:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:11px;color:#fff;">
+            <div style="background:rgba(11,9,32,0.94);border:1px solid rgba(56,189,248,0.45);padding:9px 11px;border-radius:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:11px;color:#fff;">
                 <div style="font-weight:700;color:#38bdf8;">${d.shipment_number}</div>
-                <div>${d.origin_name} &rarr; ${d.destination_name}</div>
-                <div style="color:#94a3b8;margin-top:2px;">${d.carrier} • ${d.speed_label || 'Active'}</div>
+                <div style="margin-top:2px;"><b>Asal:</b> ${d.origin_name} &rarr; <b>Tujuan:</b> ${d.destination_name}</div>
+                <div style="color:#34d399;margin-top:2px;">Sudah ${d.progress_pct || 50}% • Sisa ${d.remaining_km || '-'} km</div>
+                <div style="color:#94a3b8;margin-top:2px;">${d.carrier} • ${d.speed_label || 'Active'} • Arah ${d.heading_deg || 0}&deg;</div>
             </div>
         `)
         .onPointClick(d => {
             const box = document.getElementById('globeInspector');
             document.getElementById('giNumber').textContent = d.shipment_number;
-            document.getElementById('giRoute').textContent = `${d.origin_name} → ${d.destination_name}`;
-            document.getElementById('giMeta').textContent = `${d.carrier} (${d.mode.toUpperCase()}) • ${d.speed_label || ''}`;
+            document.getElementById('giRoute').textContent = `Asal: ${d.origin_name} → Tujuan: ${d.destination_name}`;
+            document.getElementById('giMeta').textContent = `${d.carrier} (${d.mode.toUpperCase()}) • ${d.speed_label || ''} • Arah ${d.heading_deg || 0}°`;
+            document.getElementById('giProgress').textContent = `Progress: ${d.progress_pct || 0}% • Sisa ${d.remaining_km || 0} km`;
             document.getElementById('giCoords').textContent = `GPS: ${Number(d.current_lat).toFixed(5)}, ${Number(d.current_lng).toFixed(5)}`;
             document.getElementById('giLink').href = d.url;
             document.getElementById('giZoomBtn').onclick = () => zoomToRooftopFromGlobe(d);
@@ -359,7 +407,7 @@ function init3DGlobe() {
         });
 
     globeInstance.controls().autoRotate = true;
-    globeInstance.controls().autoRotateSpeed = 0.55;
+    globeInstance.controls().autoRotateSpeed = 0.5;
     globeInstance.pointOfView({ lat: 14, lng: 90, altitude: 2.05 });
 
     updateGlobeData();
@@ -374,33 +422,40 @@ function init3DGlobe() {
 function updateGlobeData() {
     if (!globeInstance) return;
     const routes = filteredRoutes();
-    globeInstance.arcsData(routes).pointsData(routes).ringsData(routes.slice(0, 24));
+    globeInstance.arcsData(routes).pointsData(routes).ringsData(routes.slice(0, 24)).labelsData(buildHubLabels(routes));
+}
+
+function makeDirectionalIcon(r) {
+    const bg = r.has_exception
+        ? 'linear-gradient(135deg,#fb7185,#be123c)'
+        : (r.is_delayed ? 'linear-gradient(135deg,#fbbf24,#d97706)' : 'linear-gradient(135deg,#0ea5e9,#10b981)');
+    const deg = r.heading_deg || 0;
+    return L.divIcon({
+        html: `<div style="width:26px;height:26px;border-radius:9999px;background:${bg};border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 12px rgba(56,189,248,0.85);transform:rotate(${deg}deg);">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
+        </div>`,
+        className: '',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+    });
 }
 
 function initOrbitSatelliteMap() {
     if (!orbitMap) {
         orbitMap = L.map('orbitSatelliteMap', { center: [15, 75], zoom: 3, maxZoom: 21 });
-        const googleSat = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-            maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid HD'
-        });
-        const googleStreets = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-            maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Peta Perumahan'
-        });
-        const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-            maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; Esri World Imagery'
-        });
-        const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors'
-        });
-
-        googleSat.addTo(orbitMap);
-        L.control.layers({
-            'Google Satelit HD (Zoom 21)': googleSat,
-            'Google Peta Perumahan': googleStreets,
-            'Esri Aerial': esri,
-            'OpenStreetMap': osm
-        }).addTo(orbitMap);
-
+        orbitBaseLayers = {
+            street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+                maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Maps (Peta Jalan Asli)'
+            }),
+            sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+                maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid HD'
+            }),
+            osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors'
+            })
+        };
+        orbitBaseLayers.sat.addTo(orbitMap);
+        switchOrbitBase('sat');
         orbitArcLayer = L.layerGroup().addTo(orbitMap);
     }
     setTimeout(() => { orbitMap.invalidateSize(); renderOrbitSatelliteRoutes(); }, 100);
@@ -410,21 +465,30 @@ function renderOrbitSatelliteRoutes() {
     if (!orbitMap || !orbitArcLayer) return;
     orbitArcLayer.clearLayers();
     orbitMarkerMap = {};
+    orbitCompletedLineMap = {};
+    orbitRemainingLineMap = {};
 
     filteredRoutes().forEach(r => {
-        const lineColor = r.mode === 'sea' ? '#38bdf8' : '#34d399';
-        L.polyline([[r.origin_lat, r.origin_lng], [r.dest_lat, r.dest_lng]], {
-            color: lineColor, weight: 2, dashArray: '5, 6', opacity: 0.72
+        const doneColor = r.mode === 'sea' ? '#38bdf8' : '#34d399';
+        const remColor = r.is_delayed ? '#fb7185' : '#a855f7';
+
+        // Solid line: Origin -> Current Position (Completed path)
+        const completedLine = L.polyline([[r.origin_lat, r.origin_lng], [r.current_lat, r.current_lng]], {
+            color: doneColor, weight: 3, opacity: 0.92
         }).addTo(orbitArcLayer);
 
-        const dotColor = r.has_exception ? '#fb7185' : (r.is_delayed ? '#fbbf24' : '#34d399');
-        const marker = L.circleMarker([r.current_lat, r.current_lng], {
-            radius: 7, color: '#fff', weight: 1.5, fillColor: dotColor, fillOpacity: 0.95
-        }).bindPopup(`
-            <div class="text-xs min-w-[200px]">
-                <div class="font-bold text-white">${r.shipment_number}</div>
-                <div class="text-slate-300">${r.origin_name} &rarr; ${r.destination_name}</div>
-                <div class="mt-1 text-cyan-300">${r.speed_label || 'Live'} • ${Number(r.current_lat).toFixed(5)}, ${Number(r.current_lng).toFixed(5)}</div>
+        // Solid line: Current Position -> Destination (Remaining path)
+        const remainingLine = L.polyline([[r.current_lat, r.current_lng], [r.dest_lat, r.dest_lng]], {
+            color: remColor, weight: 2, opacity: 0.55
+        }).addTo(orbitArcLayer);
+
+        const marker = L.marker([r.current_lat, r.current_lng], { icon: makeDirectionalIcon(r) }).bindPopup(`
+            <div class="text-xs min-w-[230px]">
+                <div class="font-bold text-white text-sm">${r.shipment_number}</div>
+                <div class="text-slate-200 mt-1"><b>Asal:</b> ${r.origin_name}</div>
+                <div class="text-emerald-300"><b>Tujuan:</b> ${r.destination_name}</div>
+                <div class="mt-1.5 text-cyan-300">Progress: <b>${r.progress_pct || 0}%</b> • Sisa ${r.remaining_km || 0} km</div>
+                <div class="text-slate-400 font-mono text-[11px] mt-0.5">${r.speed_label || 'Live'} • Arah ${r.heading_deg || 0}&deg;</div>
                 <div class="mt-2 flex gap-2">
                     <button onclick="orbitMap.flyTo([${r.current_lat}, ${r.current_lng}], 19, {duration:1.2})" class="px-2 py-1 rounded bg-fuchsia-600 text-white text-[11px] font-semibold">Zoom Atap (19)</button>
                     <a href="${r.url}" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-semibold">Timeline</a>
@@ -432,6 +496,8 @@ function renderOrbitSatelliteRoutes() {
             </div>
         `).addTo(orbitArcLayer);
 
+        orbitCompletedLineMap[r.id] = completedLine;
+        orbitRemainingLineMap[r.id] = remainingLine;
         orbitMarkerMap[r.id] = marker;
     });
 }
@@ -480,6 +546,12 @@ setInterval(async () => {
             filteredRoutes().forEach(r => {
                 if (orbitMarkerMap[r.id]) {
                     orbitMarkerMap[r.id].setLatLng([r.current_lat, r.current_lng]);
+                }
+                if (orbitCompletedLineMap[r.id]) {
+                    orbitCompletedLineMap[r.id].setLatLngs([[r.origin_lat, r.origin_lng], [r.current_lat, r.current_lng]]);
+                }
+                if (orbitRemainingLineMap[r.id]) {
+                    orbitRemainingLineMap[r.id].setLatLngs([[r.current_lat, r.current_lng], [r.dest_lat, r.dest_lng]]);
                 }
             });
         }

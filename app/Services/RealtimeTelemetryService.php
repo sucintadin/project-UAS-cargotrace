@@ -42,6 +42,7 @@ class RealtimeTelemetryService
                 (float) $route['current_lat'],
                 (float) $route['current_lng'],
                 (string) $route['mode'],
+                (string) $route['status'],
                 $tick
             );
 
@@ -60,7 +61,7 @@ class RealtimeTelemetryService
     }
 
     /**
-     * Real-time fleet tracking coordinates for Satellite HD map.
+     * Real-time fleet tracking coordinates for Satellite HD & Road maps.
      *
      * @return array<string, mixed>
      */
@@ -89,7 +90,18 @@ class RealtimeTelemetryService
                 $cLat = (float) ($s->current_latitude ?? $oLat);
                 $cLng = (float) ($s->current_longitude ?? $oLng);
 
-                $live = $this->interpolateLivePosition($s->id, $oLat, $oLng, $dLat, $dLng, $cLat, $cLng, $s->transport_mode, $tick);
+                $live = $this->interpolateLivePosition(
+                    $s->id,
+                    $oLat,
+                    $oLng,
+                    $dLat,
+                    $dLng,
+                    $cLat,
+                    $cLng,
+                    $s->transport_mode,
+                    $s->current_status->value,
+                    $tick
+                );
 
                 return [
                     'id' => $s->id,
@@ -99,6 +111,8 @@ class RealtimeTelemetryService
                     'status' => $s->current_status->value,
                     'is_delayed' => $s->is_delayed,
                     'delay_hours' => $s->delay_hours,
+                    'origin_name' => $s->origin?->name ?? 'Origin',
+                    'dest_name' => $s->destination?->name ?? 'Destination',
                     'origin_city' => $s->origin?->city ?? $s->origin?->name ?? 'Origin',
                     'dest_city' => $s->destination?->city ?? $s->destination?->name ?? 'Destination',
                     'origin_lat' => $oLat,
@@ -109,6 +123,8 @@ class RealtimeTelemetryService
                     'current_lng' => $live['current_lng'],
                     'speed_label' => $live['speed_label'],
                     'heading_deg' => $live['heading_deg'],
+                    'progress_pct' => $live['progress_pct'],
+                    'remaining_km' => $live['remaining_km'],
                     'current_location' => $s->current_location_name ?? 'In Transit',
                     'expected_arrival' => $s->expected_arrival_at?->format('Y-m-d H:i'),
                     'url' => route('shipments.show', $s),
@@ -119,6 +135,61 @@ class RealtimeTelemetryService
             'server_time' => $now->format('H:i:s'),
             'timestamp' => $tick,
             'items' => $items,
+        ];
+    }
+
+    /**
+     * Real-time 1-second pulse for a single shipment detail or public tracking page.
+     *
+     * @return array<string, mixed>
+     */
+    public function getShipmentPulse(Shipment $shipment): array
+    {
+        $shipment->loadMissing(['origin', 'destination', 'carrier']);
+        $now = now();
+        $tick = $now->timestamp;
+
+        $oLat = (float) ($shipment->origin?->latitude ?? 0);
+        $oLng = (float) ($shipment->origin?->longitude ?? 0);
+        $dLat = (float) ($shipment->destination?->latitude ?? 0);
+        $dLng = (float) ($shipment->destination?->longitude ?? 0);
+        $cLat = (float) ($shipment->current_latitude ?? $oLat);
+        $cLng = (float) ($shipment->current_longitude ?? $oLng);
+
+        $live = $this->interpolateLivePosition(
+            $shipment->id,
+            $oLat,
+            $oLng,
+            $dLat,
+            $dLng,
+            $cLat,
+            $cLng,
+            $shipment->transport_mode,
+            $shipment->current_status->value,
+            $tick
+        );
+
+        return [
+            'server_time' => $now->format('H:i:s'),
+            'shipment_number' => $shipment->shipment_number,
+            'status' => $shipment->current_status->value,
+            'mode' => $shipment->transport_mode,
+            'origin_name' => $shipment->origin?->name ?? 'Origin',
+            'origin_city' => $shipment->origin?->city ?? 'Origin',
+            'origin_lat' => $oLat,
+            'origin_lng' => $oLng,
+            'dest_name' => $shipment->destination?->name ?? 'Destination',
+            'dest_city' => $shipment->destination?->city ?? 'Destination',
+            'dest_lat' => $dLat,
+            'dest_lng' => $dLng,
+            'current_lat' => $live['current_lat'],
+            'current_lng' => $live['current_lng'],
+            'speed_label' => $live['speed_label'],
+            'heading_deg' => $live['heading_deg'],
+            'progress_pct' => $live['progress_pct'],
+            'remaining_km' => $live['remaining_km'],
+            'total_km' => $live['total_km'],
+            'current_location' => $shipment->current_location_name,
         ];
     }
 
@@ -286,7 +357,6 @@ class RealtimeTelemetryService
 
         $merged = array_merge($exceptionBulletins, $externalHeadlines, $trackingBulletins, $fallbackWire);
 
-        // Rotate spotlight item smoothly so live feed visibly updates every few seconds while keeping full list fresh
         $total = count($merged);
         if ($total > 1) {
             $offset = (int) floor($tick / 3) % min($total, 4);
@@ -296,7 +366,6 @@ class RealtimeTelemetryService
             }
         }
 
-        // Stamp live pulse timestamp on top item so every 1-second tick shows fresh live telemetry
         if (! empty($merged)) {
             $merged[0]['time'] = $now->format('H:i:s');
             $merged[0]['is_live_flash'] = true;
@@ -310,9 +379,9 @@ class RealtimeTelemetryService
     }
 
     /**
-     * Smoothly advance vessel/convoy coordinates along their route in real time per second.
+     * Smoothly advance vessel/convoy coordinates forward toward destination with true bearing & distance.
      *
-     * @return array{current_lat: float, current_lng: float, speed_label: string, heading_deg: int}
+     * @return array{current_lat: float, current_lng: float, speed_label: string, heading_deg: int, progress_pct: float, remaining_km: float, total_km: float}
      */
     private function interpolateLivePosition(
         int $shipmentId,
@@ -323,35 +392,88 @@ class RealtimeTelemetryService
         float $baseLat,
         float $baseLng,
         string $mode,
+        string $status,
         int $tick
     ): array {
+        $totalKm = $this->haversineKm($originLat, $originLng, $destLat, $destLng);
+        $heading = $this->calculateBearing($originLat, $originLng, $destLat, $destLng);
+
+        if ($status === ShipmentStatus::Delivered->value) {
+            return [
+                'current_lat' => round($destLat, 6),
+                'current_lng' => round($destLng, 6),
+                'speed_label' => '0 '.($mode === 'sea' ? 'kts' : 'km/h').' (Tiba)',
+                'heading_deg' => $heading,
+                'progress_pct' => 100.0,
+                'remaining_km' => 0.0,
+                'total_km' => round($totalKm, 1),
+            ];
+        }
+
+        if (in_array($status, [ShipmentStatus::Created->value, ShipmentStatus::Booked->value], true)) {
+            return [
+                'current_lat' => round($originLat, 6),
+                'current_lng' => round($originLng, 6),
+                'speed_label' => '0 '.($mode === 'sea' ? 'kts' : 'km/h').' (Siap)',
+                'heading_deg' => $heading,
+                'progress_pct' => 0.0,
+                'remaining_km' => round($totalKm, 1),
+                'total_km' => round($totalKm, 1),
+            ];
+        }
+
         $dLat = $destLat - $originLat;
         $dLng = $destLng - $originLng;
-
-        // Calculate baseline progress along origin->dest
         $denom = ($dLat * $dLat) + ($dLng * $dLng);
         $baseProgress = $denom > 0.0001
-            ? max(0.05, min(0.95, ((($baseLat - $originLat) * $dLat) + (($baseLng - $originLng) * $dLng)) / $denom))
+            ? max(0.08, min(0.92, ((($baseLat - $originLat) * $dLat) + (($baseLng - $originLng) * $dLng)) / $denom))
             : 0.5;
 
-        // Micro-movement every second so markers visibly glide in real time (looping gently within +-3.5% corridor leg)
-        $cycle = (($tick + ($shipmentId * 13)) % 120) / 120.0; // 2-minute smooth oscillation along heading
-        $offset = ($cycle - 0.5) * 0.035;
-        $progress = max(0.04, min(0.96, $baseProgress + $offset));
+        // Smooth forward movement per second along origin -> destination vector
+        $stepCycle = (($tick + ($shipmentId * 17)) % 180) / 180.0; // advances 0 -> 1 over 3 minutes, then resets smoothly
+        $progress = max(0.05, min(0.97, $baseProgress + ($stepCycle * 0.06)));
 
         $liveLat = round($originLat + ($dLat * $progress), 6);
         $liveLng = round($originLng + ($dLng * $progress), 6);
 
-        $heading = (int) round((rad2deg(atan2($dLng, $dLat)) + 360) % 360);
+        $remainingKm = round(max(0.0, $totalKm * (1 - $progress)), 1);
         $speed = $mode === 'sea'
-            ? round(16.2 + (sin(($tick + $shipmentId) * 0.5) * 1.8), 1).' kts'
-            : round(78 + (cos(($tick + $shipmentId) * 0.4) * 9), 0).' km/h';
+            ? round(17.4 + (sin(($tick + $shipmentId) * 0.5) * 1.6), 1).' kts'
+            : round(82 + (cos(($tick + $shipmentId) * 0.4) * 8), 0).' km/h';
 
         return [
             'current_lat' => $liveLat,
             'current_lng' => $liveLng,
             'speed_label' => $speed,
-            'heading_deg' => $heading,
+            'heading_deg' => $this->calculateBearing($liveLat, $liveLng, $destLat, $destLng),
+            'progress_pct' => round($progress * 100, 1),
+            'remaining_km' => $remainingKm,
+            'total_km' => round($totalKm, 1),
         ];
+    }
+
+    private function calculateBearing(float $lat1, float $lng1, float $lat2, float $lng2): int
+    {
+        $phi1 = deg2rad($lat1);
+        $phi2 = deg2rad($lat2);
+        $dLambda = deg2rad($lng2 - $lng1);
+
+        $y = sin($dLambda) * cos($phi2);
+        $x = cos($phi1) * sin($phi2) - sin($phi1) * cos($phi2) * cos($dLambda);
+
+        return (int) round((rad2deg(atan2($y, $x)) + 360) % 360);
+    }
+
+    private function haversineKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadiusKm = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) * sin($dLat / 2)
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2))
+            * sin($dLon / 2) * sin($dLon / 2);
+
+        return 2 * $earthRadiusKm * atan2(sqrt($a), sqrt(1 - $a));
     }
 }

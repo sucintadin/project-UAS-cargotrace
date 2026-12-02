@@ -99,19 +99,47 @@
             </div>
         </div>
 
-        {{-- Leaflet Route & Tracking Points Map --}}
-        <div class="lg:col-span-7 cosmic-card rounded-2xl p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        {{-- Leaflet Route & Tracking Points Map (Real-time 1s + Solid Lines + Real Map Switcher) --}}
+        <div class="lg:col-span-7 cosmic-card rounded-2xl p-5 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <div>
-                    <h3 class="text-sm font-bold text-white">Peta Rute &amp; Titik Pelacakan</h3>
-                    <p class="text-[11px] text-slate-400">Origin, destination, serta seluruh titik historis tracking event (Zoom hingga level 21)</p>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold text-white">Peta Pelacakan Rute Real-Time</h3>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            LIVE 1s • <span id="sdClock" class="font-mono">{{ now()->format('H:i:s') }}</span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Garis padat cyan (sudah ditempuh) &rarr; garis ungu (menuju tujuan) • Arah panah menunjukkan tujuan pengiriman</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span class="text-xs text-cyan-300 font-medium">{{ $shipment->current_location_name }}</span>
-                    <button type="button" onclick="detailMap.flyTo([{{ $shipment->current_latitude ?? $shipment->origin->latitude }}, {{ $shipment->current_longitude ?? $shipment->origin->longitude }}], 19, {duration:1.2})" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/85 hover:bg-fuchsia-500 text-[11px] font-semibold text-white">Zoom Atap (19)</button>
+                <span class="text-xs text-cyan-300 font-medium">{{ $shipment->current_location_name }}</span>
+            </div>
+
+            {{-- Live Progress & Telemetry Strip --}}
+            <div class="mb-3 p-3 rounded-xl bg-black/25 border border-white/10 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <span class="text-slate-300">Posisi: <strong id="sdProgressPct" class="text-emerald-300 font-mono">0%</strong> • Sisa <strong id="sdRemainingKm" class="text-white font-mono">-</strong> km</span>
+                    <span class="font-mono text-[11px] text-cyan-300"><span id="sdSpeed">-</span> • Arah <span id="sdHeading">0</span>&deg; • GPS <span id="sdCoords">-</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div id="sdProgressBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 50%"></div>
                 </div>
             </div>
-            <div id="shipmentDetailMap" class="w-full h-[380px] rounded-xl overflow-hidden border border-white/10"></div>
+
+            {{-- Map Layer & Zoom Toolbar --}}
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="switchDetailBase('street')" id="sdBtnStreet" class="px-2.5 py-1 rounded-lg bg-sky-600/90 border border-sky-300/40 text-[11px] font-semibold text-white">Peta Jalan Asli</button>
+                    <button type="button" onclick="switchDetailBase('sat')" id="sdBtnSat" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] text-slate-200">Satelit HD + Label</button>
+                    <button type="button" onclick="switchDetailBase('osm')" id="sdBtnOsm" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] text-slate-200">OpenStreetMap</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="fitFullRoute()" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] text-slate-200">Lihat Penuh</button>
+                    <button type="button" onclick="zoomDetailRooftop()" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/85 hover:bg-fuchsia-500 text-[11px] font-semibold text-white">Zoom Atap (19)</button>
+                </div>
+            </div>
+
+            <div id="shipmentDetailMap" class="w-full h-[360px] rounded-xl overflow-hidden border border-white/10"></div>
         </div>
     </div>
 
@@ -235,14 +263,31 @@
 @push('scripts')
 <script>
 const detailMap = L.map('shipmentDetailMap', { maxZoom: 21 }).setView([{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}], 4);
-const satLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: 'Google Satellite Hybrid HD' });
-const streetLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: 'Google Peta Perumahan' });
-const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors' });
-satLayer.addTo(detailMap);
-L.control.layers({ 'Google Satelit HD (Zoom 21)': satLayer, 'Google Peta Perumahan': streetLayer, 'OpenStreetMap': osmLayer }).addTo(detailMap);
+const detailBaseLayers = {
+    street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Maps (Peta Jalan Asli)' }),
+    sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid HD' }),
+    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors' })
+};
+detailBaseLayers.street.addTo(detailMap);
+
+function switchDetailBase(key) {
+    Object.values(detailBaseLayers).forEach(l => { if (detailMap.hasLayer(l)) detailMap.removeLayer(l); });
+    detailBaseLayers[key].addTo(detailMap);
+    ['street', 'sat', 'osm'].forEach(k => {
+        const el = document.getElementById('sdBtn' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (el) {
+            el.className = k === key
+                ? 'px-2.5 py-1 rounded-lg bg-sky-600/90 border border-sky-300/40 text-[11px] font-semibold text-white'
+                : 'px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] text-slate-200';
+        }
+    });
+}
+switchDetailBase('street');
 
 const originPt = [{{ $shipment->origin->latitude }}, {{ $shipment->origin->longitude }}];
 const destPt = [{{ $shipment->destination->latitude }}, {{ $shipment->destination->longitude }}];
+let curPt = [{{ $shipment->current_latitude ?? $shipment->origin->latitude }}, {{ $shipment->current_longitude ?? $shipment->origin->longitude }}];
+
 const eventPts = @json($shipment->trackingEvents->filter(fn($e) => $e->latitude && $e->longitude)->map(fn($e) => [
     'lat' => $e->latitude,
     'lng' => $e->longitude,
@@ -252,17 +297,92 @@ const eventPts = @json($shipment->trackingEvents->filter(fn($e) => $e->latitude 
     'exc' => $e->is_exception
 ])->values());
 
-L.polyline([originPt, ...eventPts.map(p => [p.lat, p.lng]), destPt], { color: '#ec4899', weight: 3, dashArray: '6, 6' }).addTo(detailMap);
+// Solid continuous polylines (Completed = Cyan, Remaining = Purple)
+const completedRouteLine = L.polyline([originPt, curPt], { color: '#38bdf8', weight: 4.5, opacity: 0.95 }).addTo(detailMap);
+const remainingRouteLine = L.polyline([curPt, destPt], { color: '#d946ef', weight: 3, opacity: 0.8 }).addTo(detailMap);
 
-L.circleMarker(originPt, { radius: 8, color: '#fff', fillColor: '#38bdf8', fillOpacity: 1 }).addTo(detailMap).bindPopup('<b>Origin:</b> {{ $shipment->origin->name }}');
-L.circleMarker(destPt, { radius: 8, color: '#fff', fillColor: '#34d399', fillOpacity: 1 }).addTo(detailMap).bindPopup('<b>Destination:</b> {{ $shipment->destination->name }}');
+L.circleMarker(originPt, { radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1 })
+    .addTo(detailMap)
+    .bindTooltip('ASAL: {{ $shipment->origin->name }}', { permanent: true, direction: 'top' })
+    .bindPopup('<b>Origin:</b> {{ $shipment->origin->name }}');
+
+L.circleMarker(destPt, { radius: 8, color: '#fff', weight: 2, fillColor: '#10b981', fillOpacity: 1 })
+    .addTo(detailMap)
+    .bindTooltip('TUJUAN: {{ $shipment->destination->name }}', { permanent: true, direction: 'top' })
+    .bindPopup('<b>Destination:</b> {{ $shipment->destination->name }}');
 
 eventPts.forEach(p => {
     L.circleMarker([p.lat, p.lng], {
-        radius: 6, color: '#fff', fillColor: p.exc ? '#fb7185' : '#a855f7', fillOpacity: 0.95
+        radius: 5, color: '#fff', fillColor: p.exc ? '#fb7185' : '#a855f7', fillOpacity: 0.9
     }).addTo(detailMap).bindPopup(`<b>${p.title}</b><br>${p.loc}<br><small>${p.time}</small>`);
 });
 
-detailMap.fitBounds([originPt, destPt], { padding: [50, 50] });
+function makeLiveArrowIcon(deg) {
+    return L.divIcon({
+        html: `<div style="width:32px;height:32px;border-radius:9999px;background:linear-gradient(135deg,#0ea5e9,#10b981);border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 16px rgba(56,189,248,0.9);transform:rotate(${deg}deg);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
+        </div>`,
+        className: '',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+    });
+}
+
+const liveVehicleMarker = L.marker(curPt, { icon: makeLiveArrowIcon(0), zIndexOffset: 1000 }).addTo(detailMap);
+liveVehicleMarker.bindPopup('<b>{{ $shipment->shipment_number }}</b><br>Memuat posisi live...');
+
+function fitFullRoute() {
+    detailMap.fitBounds([originPt, destPt], { padding: [55, 55] });
+}
+
+function zoomDetailRooftop() {
+    detailMap.flyTo(liveVehicleMarker.getLatLng(), 19, { duration: 1.2 });
+    liveVehicleMarker.openPopup();
+}
+
+fitFullRoute();
+
+// --- Real-Time 1-Second Delivery Tracking Poll ---
+let sdInFlight = false;
+async function pollShipmentPulse() {
+    if (sdInFlight) return;
+    sdInFlight = true;
+    try {
+        const res = await fetch('{{ route("realtime.shipment", $shipment) }}', { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const p = await res.json();
+
+        curPt = [p.current_lat, p.current_lng];
+        document.getElementById('sdClock').textContent = p.server_time;
+        document.getElementById('sdProgressPct').textContent = p.progress_pct + '%';
+        document.getElementById('sdRemainingKm').textContent = p.remaining_km;
+        document.getElementById('sdSpeed').textContent = p.speed_label;
+        document.getElementById('sdHeading').textContent = p.heading_deg;
+        document.getElementById('sdCoords').textContent = `${Number(p.current_lat).toFixed(5)}, ${Number(p.current_lng).toFixed(5)}`;
+        document.getElementById('sdProgressBar').style.width = p.progress_pct + '%';
+
+        liveVehicleMarker.setLatLng(curPt);
+        liveVehicleMarker.setIcon(makeLiveArrowIcon(p.heading_deg));
+        completedRouteLine.setLatLngs([originPt, curPt]);
+        remainingRouteLine.setLatLngs([curPt, destPt]);
+
+        if (liveVehicleMarker.isPopupOpen()) {
+            liveVehicleMarker.setPopupContent(`
+                <div class="text-xs">
+                    <div class="font-bold text-white">${p.shipment_number}</div>
+                    <div class="text-slate-200 mt-1">${p.origin_city} &rarr; ${p.dest_city}</div>
+                    <div class="text-emerald-300 mt-1">Sudah sampai: <b>${p.progress_pct}%</b> (Sisa ${p.remaining_km} km)</div>
+                    <div class="text-cyan-300 font-mono text-[11px] mt-0.5">${p.speed_label} • Arah ${p.heading_deg}&deg;</div>
+                </div>
+            `);
+        }
+    } catch (e) {
+        // Silent retry next second
+    } finally {
+        sdInFlight = false;
+    }
+}
+pollShipmentPulse();
+setInterval(pollShipmentPulse, 1000);
 </script>
 @endpush

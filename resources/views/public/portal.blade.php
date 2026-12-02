@@ -23,7 +23,7 @@
 
     <div class="cosmic-card rounded-2xl p-6">
         <h1 class="text-xl font-bold text-white">Lacak Nomor Resi / Shipment</h1>
-        <p class="text-xs text-slate-400 mt-1">Masukkan nomor pengiriman untuk melihat status terkini, rute peta, dan kronologi perjalanan.</p>
+        <p class="text-xs text-slate-400 mt-1">Masukkan nomor pengiriman untuk melihat status terkini, rute peta padat Asal &rarr; Tujuan, dan posisi real-time setiap detik.</p>
 
         <form method="GET" action="{{ route('public.portal') }}" class="mt-4 flex flex-col sm:flex-row gap-3">
             <input type="text" name="tracking_number" value="{{ $queryNumber }}" placeholder="Contoh: SHP-2026-001284" class="cosmic-input flex-1 px-4 py-2.5 text-sm font-mono">
@@ -54,10 +54,11 @@
                     </div>
                     <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-xs font-bold text-sky-300">{{ $shipment->current_status->value }}</span>
                 </div>
-                <div class="p-3.5 rounded-xl bg-black/30 border border-white/5 text-xs space-y-1.5">
+                <div class="p-3.5 rounded-xl bg-black/25 border border-white/10 text-xs space-y-1.5">
                     <div><span class="text-slate-400">Rute:</span> <strong class="text-white">{{ $shipment->origin?->city }} &rarr; {{ $shipment->destination?->city }}</strong></div>
                     <div><span class="text-slate-400">Mitra Ekspedisi:</span> <strong class="text-cyan-300">{{ $shipment->carrier?->name }}</strong></div>
                     <div><span class="text-slate-400">Lokasi Terkini:</span> <strong class="text-white">{{ $shipment->current_location_name }}</strong></div>
+                    <div><span class="text-slate-400">Progress Rute:</span> <strong id="pubProgress" class="text-emerald-300 font-mono">{{ $initialPulse['progress_pct'] ?? 0 }}%</strong> (Sisa <strong id="pubRemKm" class="font-mono text-white">{{ $initialPulse['remaining_km'] ?? 0 }}</strong> km)</div>
                     <div><span class="text-slate-400">Target ETA:</span> <strong class="text-slate-200">{{ $shipment->expected_arrival_at?->format('d M Y H:i') }} UTC</strong></div>
                     @if($shipment->is_delayed)
                         <div class="text-amber-300 font-semibold">Terlambat +{{ $shipment->delay_hours }} jam ({{ $shipment->delay_severity->value }})</div>
@@ -81,9 +82,22 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-7 cosmic-card rounded-2xl p-5">
-                <h3 class="text-sm font-bold text-white mb-3">Peta Rute &amp; Posisi Terkini</h3>
-                <div id="publicRouteMap" class="w-full h-[420px] rounded-xl overflow-hidden border border-white/10"></div>
+            <div class="lg:col-span-7 cosmic-card rounded-2xl p-5 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold text-white">Peta Rute &amp; Posisi Real-Time</h3>
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            LIVE <span id="pubClock" class="font-mono">{{ now()->format('H:i:s') }}</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="switchPubBase('street')" id="pubBtnStreet" class="px-2.5 py-1 rounded-lg bg-sky-600/90 text-[11px] font-semibold text-white">Peta Jalan Asli</button>
+                        <button type="button" onclick="switchPubBase('sat')" id="pubBtnSat" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-[11px] text-slate-200">Satelit HD</button>
+                        <button type="button" onclick="pubMap.flyTo(pubVehicle.getLatLng(), 19, {duration:1.1})" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/85 text-[11px] font-semibold text-white">Zoom Atap (19)</button>
+                    </div>
+                </div>
+                <div id="publicRouteMap" class="w-full h-[430px] rounded-xl overflow-hidden border border-white/10"></div>
             </div>
         </div>
     @endif
@@ -93,20 +107,56 @@
 @if($shipment)
 @push('scripts')
 <script>
-const map = L.map('publicRouteMap').setView([{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}], 4);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
-}).addTo(map);
-const pts = [
-    [{{ $shipment->origin->latitude }}, {{ $shipment->origin->longitude }}],
-    [{{ $shipment->current_latitude ?? $shipment->origin->latitude }}, {{ $shipment->current_longitude ?? $shipment->origin->longitude }}],
-    [{{ $shipment->destination->latitude }}, {{ $shipment->destination->longitude }}]
-];
-L.polyline(pts, { color: '#ec4899', weight: 3, dashArray: '6, 6' }).addTo(map);
-L.marker(pts[0]).addTo(map).bindPopup('Origin: {{ $shipment->origin->name }}');
-L.marker(pts[1]).addTo(map).bindPopup('Current: {{ $shipment->current_location_name }}').openPopup();
-L.marker(pts[2]).addTo(map).bindPopup('Destination: {{ $shipment->destination->name }}');
-map.fitBounds(pts, { padding: [40, 40] });
+const pubMap = L.map('publicRouteMap', { maxZoom: 21 }).setView([{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}], 4);
+const pubBaseLayers = {
+    street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Maps' }),
+    sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid' })
+};
+pubBaseLayers.street.addTo(pubMap);
+
+function switchPubBase(key) {
+    Object.values(pubBaseLayers).forEach(l => { if (pubMap.hasLayer(l)) pubMap.removeLayer(l); });
+    pubBaseLayers[key].addTo(pubMap);
+    document.getElementById('pubBtnStreet').className = key === 'street' ? 'px-2.5 py-1 rounded-lg bg-sky-600/90 text-[11px] font-semibold text-white' : 'px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-[11px] text-slate-200';
+    document.getElementById('pubBtnSat').className = key === 'sat' ? 'px-2.5 py-1 rounded-lg bg-sky-600/90 text-[11px] font-semibold text-white' : 'px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-[11px] text-slate-200';
+}
+
+const pOrigin = [{{ $shipment->origin->latitude }}, {{ $shipment->origin->longitude }}];
+const pDest = [{{ $shipment->destination->latitude }}, {{ $shipment->destination->longitude }}];
+let pCur = [{{ $initialPulse['current_lat'] ?? $shipment->origin->latitude }}, {{ $initialPulse['current_lng'] ?? $shipment->origin->longitude }}];
+
+const pubDoneLine = L.polyline([pOrigin, pCur], { color: '#38bdf8', weight: 4.5, opacity: 0.95 }).addTo(pubMap);
+const pubRemLine = L.polyline([pCur, pDest], { color: '#d946ef', weight: 3, opacity: 0.8 }).addTo(pubMap);
+
+L.circleMarker(pOrigin, { radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1 }).addTo(pubMap).bindTooltip('ASAL: {{ $shipment->origin->name }}', { permanent: true, direction: 'top' });
+L.circleMarker(pDest, { radius: 8, color: '#fff', weight: 2, fillColor: '#10b981', fillOpacity: 1 }).addTo(pubMap).bindTooltip('TUJUAN: {{ $shipment->destination->name }}', { permanent: true, direction: 'top' });
+
+function makePubIcon(deg) {
+    return L.divIcon({
+        html: `<div style="width:30px;height:30px;border-radius:9999px;background:linear-gradient(135deg,#0ea5e9,#10b981);border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 14px rgba(56,189,248,0.85);transform:rotate(${deg}deg);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
+        </div>`,
+        className: '', iconSize: [30, 30], iconAnchor: [15, 15]
+    });
+}
+const pubVehicle = L.marker(pCur, { icon: makePubIcon({{ $initialPulse['heading_deg'] ?? 0 }}), zIndexOffset: 1000 }).addTo(pubMap);
+pubMap.fitBounds([pOrigin, pDest], { padding: [55, 55] });
+
+setInterval(async () => {
+    try {
+        const res = await fetch('{{ route("public.portal.pulse", $shipment->shipment_number) }}', { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const p = await res.json();
+        pCur = [p.current_lat, p.current_lng];
+        document.getElementById('pubClock').textContent = p.server_time;
+        document.getElementById('pubProgress').textContent = p.progress_pct + '%';
+        document.getElementById('pubRemKm').textContent = p.remaining_km;
+        pubVehicle.setLatLng(pCur);
+        pubVehicle.setIcon(makePubIcon(p.heading_deg));
+        pubDoneLine.setLatLngs([pOrigin, pCur]);
+        pubRemLine.setLatLngs([pCur, pDest]);
+    } catch (e) {}
+}, 1000);
 </script>
 @endpush
 @endif

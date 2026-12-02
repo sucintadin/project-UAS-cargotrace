@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [DashboardController::class, 'home'])->name('home');
 
 Route::get('/portal', [PublicPortalController::class, 'index'])->name('public.portal');
+Route::get('/portal/pulse/{shipmentNumber}', [PublicPortalController::class, 'pulse'])->name('public.portal.pulse');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -33,6 +34,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/realtime/fleet', [DashboardController::class, 'realtimeFleet'])->name('realtime.fleet');
     Route::get('/realtime/maritime', [DashboardController::class, 'realtimeMaritime'])->name('realtime.maritime');
     Route::get('/realtime/news', [DashboardController::class, 'realtimeNews'])->name('realtime.news');
+    Route::get('/realtime/shipments/{shipment}', [DashboardController::class, 'realtimeShipment'])->name('realtime.shipment');
 
     // Shipments
     Route::get('/shipments', [ShipmentWebController::class, 'index'])->name('shipments.index');
