@@ -132,11 +132,21 @@ L.circleMarker(pOrigin, { radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5
 L.circleMarker(pDest, { radius: 8, color: '#fff', weight: 2, fillColor: '#10b981', fillOpacity: 1 }).addTo(pubMap).bindTooltip('TUJUAN: {{ $shipment->destination->name }}', { permanent: true, direction: 'top' });
 
 function makePubIcon(deg) {
+    const isSea = @json($shipment->transport_mode === 'sea');
+    const bg = isSea ? 'linear-gradient(135deg,#0284c7,#06b6d4)' : 'linear-gradient(135deg,#059669,#10b981)';
+    const svgIcon = isSea
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5-5h15l1.5 5M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/></svg>';
     return L.divIcon({
-        html: `<div style="width:30px;height:30px;border-radius:9999px;background:linear-gradient(135deg,#0ea5e9,#10b981);border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 14px rgba(56,189,248,0.85);transform:rotate(${deg}deg);">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
+        html: `<div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;">
+            <div style="position:absolute;inset:-4px;transform:rotate(${deg}deg);pointer-events:none;">
+                <div style="width:0;height:0;margin:0 auto;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid #fff;"></div>
+            </div>
+            <div style="width:30px;height:30px;border-radius:9999px;background:${bg};border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 14px ${isSea ? 'rgba(56,189,248,0.85)' : 'rgba(16,185,129,0.85)'};">
+                ${svgIcon}
+            </div>
         </div>`,
-        className: '', iconSize: [30, 30], iconAnchor: [15, 15]
+        className: '', iconSize: [34, 34], iconAnchor: [17, 17]
     });
 }
 const pubVehicle = L.marker(pCur, { icon: makePubIcon({{ $initialPulse['heading_deg'] ?? 0 }}), zIndexOffset: 1000 }).addTo(pubMap);

@@ -172,7 +172,7 @@
         </div>
 
         {{-- 3D Earth Cosmic Globe (Solid Glowing Curves + Port Labels) --}}
-        <div id="globeWrapper" class="mt-4 relative rounded-2xl overflow-hidden border border-purple-500/20 bg-[#050414]/25 h-[490px]">
+        <div id="globeWrapper" class="mt-4 relative rounded-2xl overflow-hidden border border-purple-500/25 bg-transparent h-[490px]">
             <div id="globe3dContainer" class="w-full h-full"></div>
 
             {{-- Floating Selected Shipment Telemetry Overlay --}}
@@ -298,7 +298,7 @@ function toggleGlobeSpin() {
 
 function resetRadarCenter() {
     if (globeInstance) {
-        globeInstance.pointOfView({ lat: 12, lng: 95, altitude: 2.05 }, 900);
+        globeInstance.pointOfView({ lat: 10, lng: 105, altitude: 2.15 }, 900);
     }
     if (orbitMap) {
         orbitMap.setView([15, 75], 2);
@@ -359,31 +359,31 @@ function init3DGlobe() {
         .width(container.clientWidth)
         .height(container.clientHeight)
         .backgroundColor('rgba(0,0,0,0)')
-        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-night.jpg')
+        .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
         .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
         .showAtmosphere(true)
-        .atmosphereColor('#7c3aed')
-        .atmosphereAltitude(0.22)
+        .atmosphereColor('#a855f7')
+        .atmosphereAltitude(0.24)
         .arcStartLat(d => Number(d.origin_lat))
         .arcStartLng(d => Number(d.origin_lng))
         .arcEndLat(d => Number(d.dest_lat))
         .arcEndLng(d => Number(d.dest_lng))
-        .arcColor(d => d.has_exception
-            ? ['#fb7185', '#f43f5e']
-            : (d.mode === 'sea' ? ['#38bdf8', '#818cf8'] : ['#34d399', '#10b981']))
-        .arcAltitude(d => d.mode === 'sea' ? 0.14 : 0.05)
-        .arcStroke(null)
+        .arcColor(d => d.has_exception ? '#fb7185' : (d.mode === 'sea' ? '#38bdf8' : '#34d399'))
+        .arcAltitude(d => d.mode === 'sea' ? 0.16 : 0.09)
+        .arcCurveResolution(64)
+        .arcStroke(0.42)
         .pointLat(d => Number(d.current_lat))
         .pointLng(d => Number(d.current_lng))
-        .pointColor(d => d.has_exception ? '#fb7185' : (d.is_delayed ? '#fbbf24' : '#34d399'))
-        .pointAltitude(0.006)
-        .pointRadius(0.32)
+        .pointColor(d => d.has_exception ? '#fb7185' : (d.is_delayed ? '#fbbf24' : (d.mode === 'sea' ? '#38bdf8' : '#34d399')))
+        .pointAltitude(0.012)
+        .pointRadius(0.36)
+        .pointResolution(16)
         .ringLat(d => Number(d.current_lat))
         .ringLng(d => Number(d.current_lng))
         .ringColor(d => d.has_exception ? '#fb7185' : (d.is_delayed ? '#fbbf24' : '#38bdf8'))
-        .ringMaxRadius(2.2)
+        .ringMaxRadius(1.8)
         .ringPropagationSpeed(1.8)
-        .ringRepeatPeriod(1100)
+        .ringRepeatPeriod(1200)
         .labelsData(buildHubLabels(filteredRoutes()))
         .labelLat(d => Number(d.lat))
         .labelLng(d => Number(d.lng))
@@ -391,11 +391,11 @@ function init3DGlobe() {
         .labelSize(0.7)
         .labelAltitude(0.01)
         .labelDotRadius(0.24)
-        .labelColor(() => 'rgba(226, 232, 240, 0.9)')
+        .labelColor(() => 'rgba(226, 232, 240, 0.92)')
         .labelResolution(2)
         .pointLabel(d => `
             <div style="background:rgba(11,9,32,0.94);border:1px solid rgba(56,189,248,0.45);padding:9px 11px;border-radius:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:11px;color:#fff;">
-                <div style="font-weight:700;color:#38bdf8;">${d.shipment_number}</div>
+                <div style="font-weight:700;color:#38bdf8;">${d.shipment_number} (${d.mode === 'sea' ? 'Kargo Laut' : 'Kargo Darat'})</div>
                 <div style="margin-top:2px;"><b>Asal:</b> ${d.origin_name} &rarr; <b>Tujuan:</b> ${d.destination_name}</div>
                 <div style="color:#34d399;margin-top:2px;">Sudah ${d.progress_pct || 50}% • Sisa ${d.remaining_km || '-'} km</div>
                 <div style="color:#94a3b8;margin-top:2px;">${d.carrier} • ${d.speed_label || 'Active'} • Arah ${d.heading_deg || 0}&deg;</div>
@@ -405,14 +405,24 @@ function init3DGlobe() {
             const box = document.getElementById('globeInspector');
             document.getElementById('giNumber').textContent = d.shipment_number;
             document.getElementById('giRoute').textContent = `Asal: ${d.origin_name} → Tujuan: ${d.destination_name}`;
-            document.getElementById('giMeta').textContent = `${d.carrier} (${d.mode.toUpperCase()}) • ${d.speed_label || ''} • Arah ${d.heading_deg || 0}°`;
+            document.getElementById('giMeta').textContent = `${d.carrier} (${d.mode === 'sea' ? 'KAPAL LAUT' : 'TRUK DARAT'}) • ${d.speed_label || ''} • Arah ${d.heading_deg || 0}°`;
             document.getElementById('giProgress').textContent = `Progress: ${d.progress_pct || 0}% • Sisa ${d.remaining_km || 0} km`;
             document.getElementById('giCoords').textContent = `GPS: ${Number(d.current_lat).toFixed(5)}, ${Number(d.current_lng).toFixed(5)}`;
             document.getElementById('giLink').href = d.url;
             document.getElementById('giZoomBtn').onclick = () => zoomToRooftopFromGlobe(d);
             box.classList.remove('hidden');
-            globeInstance.pointOfView({ lat: d.current_lat, lng: d.current_lng, altitude: 1.35 }, 800);
+            globeInstance.pointOfView({ lat: d.current_lat, lng: d.current_lng, altitude: 1.4 }, 800);
         });
+
+    const mat = globeInstance.globeMaterial();
+    if (mat) {
+        mat.shininess = 18;
+        mat.bumpScale = 2.2;
+        if (mat.emissive) {
+            mat.emissive.set('#1e1b4b');
+            mat.emissiveIntensity = 0.28;
+        }
+    }
 
     const controls = globeInstance.controls();
     controls.autoRotate = true;
@@ -422,8 +432,8 @@ function init3DGlobe() {
 
     updateGlobeData();
     setTimeout(() => {
-        globeInstance.pointOfView({ lat: 16, lng: 102, altitude: 2.15 }, 0);
-    }, 60);
+        globeInstance.pointOfView({ lat: 10, lng: 105, altitude: 2.15 }, 0);
+    }, 80);
 
     window.addEventListener('resize', () => {
         if (globeInstance && container.clientWidth > 0) {
@@ -443,17 +453,25 @@ function updateGlobeData() {
 }
 
 function makeDirectionalIcon(r) {
-    const bg = r.has_exception
-        ? 'linear-gradient(135deg,#fb7185,#be123c)'
-        : (r.is_delayed ? 'linear-gradient(135deg,#fbbf24,#d97706)' : 'linear-gradient(135deg,#0ea5e9,#10b981)');
+    const isSea = r.mode === 'sea';
+    const bg = isSea ? 'linear-gradient(135deg,#0284c7,#06b6d4)' : 'linear-gradient(135deg,#059669,#10b981)';
+    const borderColor = r.has_exception ? '#fb7185' : (r.is_delayed ? '#fbbf24' : '#ffffff');
     const deg = r.heading_deg || 0;
+    const svgIcon = isSea
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5-5h15l1.5 5M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1"/></svg>';
     return L.divIcon({
-        html: `<div style="width:26px;height:26px;border-radius:9999px;background:${bg};border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 12px rgba(56,189,248,0.85);transform:rotate(${deg}deg);">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
+        html: `<div style="position:relative;width:32px;height:32px;display:flex;align-items:center;justify-content:center;">
+            <div style="position:absolute;inset:-4px;transform:rotate(${deg}deg);pointer-events:none;">
+                <div style="width:0;height:0;margin:0 auto;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:7px solid ${borderColor};"></div>
+            </div>
+            <div style="width:28px;height:28px;border-radius:9999px;background:${bg};border:2px solid ${borderColor};display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 12px ${isSea ? 'rgba(56,189,248,0.85)' : 'rgba(16,185,129,0.85)'};">
+                ${svgIcon}
+            </div>
         </div>`,
         className: '',
-        iconSize: [26, 26],
-        iconAnchor: [13, 13]
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
     });
 }
 
