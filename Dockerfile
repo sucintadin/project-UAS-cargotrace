@@ -1,9 +1,9 @@
 # Stage 1: Build Vite & Tailwind CSS assets
-FROM node:20-alpine AS frontend
+FROM node:20-slim AS frontend
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm install --no-audit --no-fund
 
 COPY vite.config.js tailwind.config.js postcss.config.js ./
 COPY resources ./resources
@@ -29,9 +29,7 @@ COPY --from=frontend /app/public/build ./public/build
 RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache \
     && composer dump-autoload --optimize --no-dev --no-scripts \
-    && php -r "file_exists('.env') || copy('.env.example', '.env');" \
-    && php artisan package:discover --ansi \
-    && rm -f .env
+    && php artisan package:discover --ansi
 
 EXPOSE 8000
 
