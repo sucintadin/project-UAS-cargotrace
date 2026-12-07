@@ -207,7 +207,7 @@
                 <span class="text-slate-500 mx-0.5">|</span>
                 <button type="button" onclick="setOrbitZoomLevel(2)" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-sky-500/30">Dunia (2)</button>
                 <button type="button" onclick="setOrbitZoomLevel(12)" class="px-2.5 py-1 rounded-lg bg-[#0b0920]/90 border border-white/15 text-[11px] text-slate-200 hover:bg-sky-500/30">Kota (12)</button>
-                <button type="button" onclick="setOrbitZoomLevel(19)" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/90 border border-fuchsia-300/40 text-[11px] font-semibold text-white">Atap Rumah (19)</button>
+                <button type="button" onclick="setOrbitZoomLevel(19)" class="px-2.5 py-1 rounded-lg bg-pink-300/85 border border-pink-200/40 text-[11px] font-semibold text-slate-950">Atap Rumah (19)</button>
             </div>
             <div id="orbitSatelliteMap" class="w-full h-full"></div>
         </div>
@@ -525,7 +525,7 @@ function renderOrbitSatelliteRoutes() {
                 <div class="mt-1.5 text-cyan-300">Progress: <b>${r.progress_pct || 0}%</b> • Sisa ${r.remaining_km || 0} km</div>
                 <div class="text-slate-400 font-mono text-[11px] mt-0.5">${r.speed_label || 'Live'} • Arah ${r.heading_deg || 0}&deg;</div>
                 <div class="mt-2 flex gap-2">
-                    <button onclick="orbitMap.flyTo([${r.current_lat}, ${r.current_lng}], 19, {duration:1.2})" class="px-2 py-1 rounded bg-fuchsia-600 text-white text-[11px] font-semibold">Zoom Atap (19)</button>
+                    <button onclick="orbitMap.flyTo([${r.current_lat}, ${r.current_lng}], 19, {duration:1.2})" class="px-2 py-1 rounded bg-pink-300 text-slate-950 text-[11px] font-semibold">Zoom Atap (19)</button>
                     <a href="${r.url}" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-semibold">Timeline</a>
                 </div>
             </div>

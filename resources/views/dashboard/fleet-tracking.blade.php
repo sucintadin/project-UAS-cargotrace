@@ -25,7 +25,7 @@
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 border border-white"></span> &#128674; Laut</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white"></span> &#128667; Darat</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[3px] bg-sky-400 rounded"></span> Sudah Ditempuh</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[3px] bg-fuchsia-500 rounded"></span> Menuju Tujuan</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-[3px] bg-pink-300 rounded"></span> Menuju Tujuan</span>
             </div>
         </div>
 
@@ -38,7 +38,7 @@
                 <span class="text-slate-600 mx-0.5">|</span>
                 <button type="button" onclick="fleetMap.setZoom(2)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200">Dunia</button>
                 <button type="button" onclick="fleetMap.setZoom(12)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200">Kota</button>
-                <button type="button" onclick="zoomSelectedToRooftop()" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/85 hover:bg-fuchsia-500 border border-fuchsia-300/40 text-[11px] font-semibold text-white">Atap Rumah (19)</button>
+                <button type="button" onclick="zoomSelectedToRooftop()" class="px-2.5 py-1 rounded-lg bg-pink-300/85 hover:bg-pink-200 border border-pink-200/40 text-[11px] font-semibold text-slate-950">Atap Rumah (19)</button>
             </div>
             <label class="inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
                 <input id="followTargetToggle" type="checkbox" checked class="rounded bg-white/10 border-white/20 text-sky-500">
@@ -62,7 +62,7 @@
             @foreach($fleetData as $idx => $item)
                 <div onclick="focusFleetShipment({{ $item['id'] }}, this)"
                      data-shipment-id="{{ $item['id'] }}"
-                     class="fleet-card cursor-pointer rounded-xl p-3.5 bg-white/[0.04] hover:bg-white/[0.08] border transition {{ $idx === 0 ? 'border-fuchsia-400/70 bg-fuchsia-500/10 shadow-[0_0_20px_rgba(217,70,239,0.2)]' : 'border-white/10' }}">
+                     class="fleet-card cursor-pointer rounded-xl p-3.5 bg-white/[0.04] hover:bg-white/[0.08] border transition {{ $idx === 0 ? 'border-pink-300/65 bg-pink-300/10 shadow-[0_0_20px_rgba(244,180,212,0.2)]' : 'border-white/10' }}">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-white">{{ $item['shipment_number'] }}</span>
                         @if($item['is_delayed'])
@@ -165,7 +165,7 @@ function buildPopupHtml(item) {
             <div class="text-emerald-300 font-mono text-[11px] mt-0.5">${item.speed_label || ''} • Arah ${item.heading_deg || 0}&deg;</div>
             <div class="text-slate-400 font-mono text-[10px] mt-0.5">GPS: ${Number(item.current_lat).toFixed(5)}, ${Number(item.current_lng).toFixed(5)}</div>
             <div class="mt-2 flex items-center gap-2">
-                <button onclick="fleetMap.flyTo([${item.current_lat}, ${item.current_lng}], 19, {duration:1.1})" class="px-2 py-1 rounded bg-fuchsia-600 text-white text-[11px] font-semibold">Zoom Atap (19)</button>
+                <button onclick="fleetMap.flyTo([${item.current_lat}, ${item.current_lng}], 19, {duration:1.1})" class="px-2 py-1 rounded bg-pink-300 text-slate-950 text-[11px] font-semibold">Zoom Atap (19)</button>
                 <a href="${item.url}" class="text-sky-400 font-semibold hover:underline">Detail &rarr;</a>
             </div>
         </div>
@@ -178,7 +178,7 @@ fleetItems.forEach(item => {
     }).addTo(fleetMap);
 
     const remainingLine = L.polyline([[item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]], {
-        color: item.is_delayed ? '#fb7185' : '#d946ef', weight: 2.5, opacity: 0.72
+        color: item.is_delayed ? '#fb7185' : '#f4a8ce', weight: 2.5, opacity: 0.78
     }).addTo(fleetMap);
 
     const marker = L.marker([item.current_lat, item.current_lng], { icon: makeFleetIcon(item) }).addTo(fleetMap);
@@ -207,7 +207,7 @@ function focusFleetShipment(id, cardEl) {
         el.className = 'fleet-card cursor-pointer rounded-xl p-3.5 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition';
     });
     if (cardEl) {
-        cardEl.className = 'fleet-card cursor-pointer rounded-xl p-3.5 bg-fuchsia-500/10 border border-fuchsia-400/70 shadow-[0_0_20px_rgba(217,70,239,0.2)] transition';
+        cardEl.className = 'fleet-card cursor-pointer rounded-xl p-3.5 bg-pink-300/10 border border-pink-300/65 shadow-[0_0_20px_rgba(244,180,212,0.2)] transition';
     }
     const item = fleetItems.find(x => x.id === id);
     showEndpointsFor(item);

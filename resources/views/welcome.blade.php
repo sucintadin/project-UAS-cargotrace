@@ -3,19 +3,19 @@
 @section('title', 'CargoTrace — Space Visibility & Global Logistics Platform')
 
 @section('content')
-{{-- Top Announcement Strip matching reference structure in cosmic cargo style --}}
-<div class="w-full bg-gradient-to-r from-indigo-950/90 via-purple-900/85 to-fuchsia-900/85 border-b border-purple-400/20 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-purple-100/90">
+{{-- Top Announcement Strip matching reference structure in soft-pink cosmic cargo style --}}
+<div class="w-full bg-gradient-to-r from-indigo-950/90 via-purple-900/75 to-pink-400/40 border-b border-pink-200/20 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-pink-50/95">
         <div class="flex items-center gap-2 font-medium">
             <svg class="w-3.5 h-3.5 text-cyan-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.35 7-11a7 7 0 10-14 0c0 6.65 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
             <span>CargoTrace Global Hub: Pelabuhan Tanjung Priok, Jakarta &amp; Koridor Maritim Dunia</span>
         </div>
-        <div class="flex items-center gap-3 text-purple-200/85">
+        <div class="flex items-center gap-3 text-pink-100/90">
             <span class="inline-flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 Operasional Real-Time 24/7 WIB
             </span>
-            <span class="hidden sm:inline text-purple-400/50">|</span>
+            <span class="hidden sm:inline text-pink-200/40">|</span>
             <span>Email: dispatch@cargotrace.io</span>
         </div>
     </div>
@@ -25,7 +25,7 @@
 <header class="w-full border-b border-white/10 bg-[#0b0920]/45 backdrop-blur-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 via-purple-500 to-cyan-500 shadow-[0_0_22px_rgba(168,85,247,0.45)] flex items-center justify-center group-hover:scale-105 transition">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-300 via-purple-400 to-cyan-400 shadow-[0_0_22px_rgba(244,180,212,0.4)] flex items-center justify-center group-hover:scale-105 transition">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 0c2.5 2.7 4 6.2 4 10s-1.5 7.3-4 10m0-20c-2.5 2.7-4 6.2-4 10s1.5 7.3 4 10M2 12h20"/>
                 </svg>
@@ -81,20 +81,20 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
             {{-- Left Copy & CTAs --}}
             <div class="lg:col-span-6 space-y-5">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-fuchsia-500/80 via-purple-600/80 to-cyan-500/80 text-[11px] font-bold tracking-wide text-white shadow-[0_0_18px_rgba(168,85,247,0.35)]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-200 animate-ping"></span>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-pink-300/75 via-purple-400/75 to-cyan-400/75 border border-pink-200/35 text-[11px] font-bold tracking-wide text-white shadow-[0_0_18px_rgba(244,180,212,0.3)] [text-shadow:0_1px_2px_rgba(12,10,34,0.4)]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-pink-100 animate-ping"></span>
                     PLATFORM VISIBILITAS KARGO GLOBAL • SPACE VISIBILITY
                 </div>
 
                 <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-white">
                     Kendali Penuh
-                    <span class="block bg-gradient-to-r from-cyan-300 via-purple-300 to-fuchsia-400 bg-clip-text text-transparent mt-1">
+                    <span class="block bg-gradient-to-r from-cyan-300 via-purple-200 to-pink-200 bg-clip-text text-transparent mt-1">
                         Pengiriman Laut &amp; Darat
                     </span>
                 </h1>
 
                 <p class="text-sm sm:text-[15px] leading-relaxed text-slate-300 max-w-xl">
-                    Pusat pemantauan kontainer maritim lintas samudra, armada truk darat, deteksi anomali pelabuhan, dan pelacakan posisi real-time berbasis <strong class="text-cyan-300">Bola Dunia 3D</strong> serta <strong class="text-purple-300">Peta Satelit HD</strong>.
+                    Pusat pemantauan kontainer maritim lintas samudra, armada truk darat, deteksi anomali pelabuhan, dan pelacakan posisi real-time berbasis <strong class="text-cyan-300">Bola Dunia 3D</strong> serta <strong class="text-pink-200">Peta Satelit HD</strong>.
                 </p>
 
                 <div class="pt-1 flex flex-col items-start gap-3">
@@ -103,7 +103,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
                             Lacak Pengiriman Sekarang
                         </a>
-                        <a href="#profil-hub" class="px-5 py-3 rounded-full border border-purple-400/40 bg-white/5 hover:bg-white/10 text-xs sm:text-sm font-semibold text-purple-100 inline-flex items-center gap-2 transition">
+                        <a href="#profil-hub" class="px-5 py-3 rounded-full border border-pink-200/35 bg-white/5 hover:bg-white/10 text-xs sm:text-sm font-semibold text-pink-50 inline-flex items-center gap-2 transition">
                             <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v5m0-8h.01"/></svg>
                             Profil Jaringan &amp; Hub
                         </a>
@@ -115,8 +115,8 @@
                             Masuk ke Radar Orbit Dashboard
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-full border border-cyan-400/35 bg-white/5 hover:bg-white/10 text-xs font-semibold text-cyan-200 inline-flex items-center gap-2 transition">
-                            <svg class="w-4 h-4 text-fuchsia-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+                        <a href="{{ route('login') }}" class="px-5 py-2.5 rounded-full border border-pink-200/30 bg-white/5 hover:bg-white/10 text-xs font-semibold text-pink-100 inline-flex items-center gap-2 transition">
+                            <svg class="w-4 h-4 text-pink-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
                             Masuk ke Command Center (Login)
                         </a>
                     @endauth
@@ -126,13 +126,13 @@
             {{-- Right Column: Live 3D Globe Grounding the Landing Page --}}
             <div class="lg:col-span-6 flex flex-col items-center">
                 <div class="relative w-full max-w-[440px]">
-                    <div class="rounded-3xl border border-purple-400/30 bg-[#070618]/55 backdrop-blur-sm shadow-[0_0_50px_rgba(139,92,246,0.22)] overflow-hidden relative">
+                    <div class="rounded-3xl border border-pink-200/25 bg-[#070618]/55 backdrop-blur-sm shadow-[0_0_50px_rgba(244,180,212,0.18)] overflow-hidden relative">
                         <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
                             <span class="px-2.5 py-1 rounded-full bg-[#0b0920]/75 border border-cyan-400/30 text-[10px] font-bold text-cyan-200 inline-flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                                 LIVE 3D EARTH GLOBE
                             </span>
-                            <span class="px-2.5 py-1 rounded-full bg-[#0b0920]/75 border border-purple-400/30 text-[10px] font-mono text-purple-200">
+                            <span class="px-2.5 py-1 rounded-full bg-[#0b0920]/75 border border-pink-200/30 text-[10px] font-mono text-pink-100">
                                 {{ $stats['active_count'] }} Rute Aktif
                             </span>
                         </div>
@@ -141,8 +141,8 @@
                     </div>
 
                     {{-- Floating Badge matching reference photo badge --}}
-                    <div class="relative -mt-5 mx-auto w-fit z-20 px-4 py-2 rounded-full bg-[#0d0b26]/95 border border-purple-400/40 shadow-[0_8px_28px_rgba(0,0,0,0.55)] flex items-center gap-2 text-xs font-bold text-white">
-                        <span class="w-4 h-4 rounded-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 flex items-center justify-center text-[10px]">&#10003;</span>
+                    <div class="relative -mt-5 mx-auto w-fit z-20 px-4 py-2 rounded-full bg-[#0d0b26]/95 border border-pink-200/35 shadow-[0_8px_28px_rgba(0,0,0,0.55)] flex items-center gap-2 text-xs font-bold text-white">
+                        <span class="w-4 h-4 rounded-full bg-gradient-to-r from-cyan-300 to-pink-300 flex items-center justify-center text-[10px] text-slate-950 font-extrabold">&#10003;</span>
                         <span>100% Telemetri Satelit &amp; Rute Global 24/7</span>
                     </div>
                 </div>
@@ -296,7 +296,7 @@
                 <p class="text-xs text-slate-400 leading-relaxed">Deteksi badai maritim, kemacetan pelabuhan, dan kendala bea cukai sebelum keterlambatan meluas.</p>
             </div>
             <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
-                <div class="text-xs font-bold text-fuchsia-300">04 • Akses Multi-Peran</div>
+                <div class="text-xs font-bold text-pink-200">04 • Akses Multi-Peran</div>
                 <div class="text-sm font-bold text-white">Admin, Operator &amp; Klien</div>
                 <p class="text-xs text-slate-400 leading-relaxed">Portal publik bebas login untuk lacak resi serta Command Center penuh bagi tim operasional.</p>
             </div>
@@ -310,7 +310,7 @@
         <div class="flex items-center gap-4">
             <a href="{{ route('public.portal') }}" class="hover:text-cyan-300">Portal Publik</a>
             <a href="{{ route('login') }}" class="hover:text-purple-300">Masuk</a>
-            <a href="{{ route('register') }}" class="hover:text-fuchsia-300">Daftar Akun</a>
+            <a href="{{ route('register') }}" class="hover:text-pink-200">Daftar Akun</a>
         </div>
     </div>
 </footer>

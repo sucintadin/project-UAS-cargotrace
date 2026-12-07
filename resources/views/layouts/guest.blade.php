@@ -26,10 +26,10 @@
                     <stop offset="100%" stop-color="#0f172a" stop-opacity="0.1"/>
                 </radialGradient>
                 <linearGradient id="guestRing" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#ec4899" stop-opacity="0.14"/>
-                    <stop offset="30%" stop-color="#c084fc" stop-opacity="0.75"/>
+                    <stop offset="0%" stop-color="#f9a8d4" stop-opacity="0.18"/>
+                    <stop offset="30%" stop-color="#c084fc" stop-opacity="0.72"/>
                     <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.62"/>
-                    <stop offset="100%" stop-color="#a855f7" stop-opacity="0.14"/>
+                    <stop offset="100%" stop-color="#f472b6" stop-opacity="0.14"/>
                 </linearGradient>
             </defs>
             @for ($s = 0; $s < 110; $s++)

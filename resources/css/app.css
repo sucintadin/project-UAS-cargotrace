@@ -95,12 +95,15 @@
 }
 
 .btn-cosmic-magenta {
-    background: linear-gradient(90deg, #ec4899 0%, #8b5cf6 55%, #3b82f6 100%);
-    box-shadow: 0 4px 20px rgba(236, 72, 153, 0.35);
+    background: linear-gradient(90deg, #f5a9cc 0%, #c09af5 55%, #73b6f8 100%);
+    box-shadow: 0 4px 20px rgba(245, 169, 204, 0.32);
+    text-shadow: 0 1px 2px rgba(15, 10, 42, 0.42);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
 .btn-cosmic-magenta:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.06);
+    box-shadow: 0 6px 26px rgba(245, 169, 204, 0.46);
 }
 
 /* Leaflet dark cosmic customization */

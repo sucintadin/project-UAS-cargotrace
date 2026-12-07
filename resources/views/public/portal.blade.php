@@ -6,7 +6,7 @@
 <div class="max-w-5xl w-full mx-auto px-4 py-8 space-y-6">
     <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 via-purple-500 to-cyan-500 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.4)]">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-300 via-purple-400 to-cyan-400 flex items-center justify-center shadow-[0_0_20px_rgba(244,180,212,0.4)]">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5-5h15l1.5 5M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5"/></svg>
             </div>
             <div>
@@ -94,7 +94,7 @@
                     <div class="flex items-center gap-1.5">
                         <button type="button" onclick="switchPubBase('street')" id="pubBtnStreet" class="px-2.5 py-1 rounded-lg bg-sky-600/90 text-[11px] font-semibold text-white">Peta Jalan Asli</button>
                         <button type="button" onclick="switchPubBase('sat')" id="pubBtnSat" class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/15 text-[11px] text-slate-200">Satelit HD</button>
-                        <button type="button" onclick="pubMap.flyTo(pubVehicle.getLatLng(), 19, {duration:1.1})" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/85 text-[11px] font-semibold text-white">Zoom Atap (19)</button>
+                        <button type="button" onclick="pubMap.flyTo(pubVehicle.getLatLng(), 19, {duration:1.1})" class="px-2.5 py-1 rounded-lg bg-pink-400/80 hover:bg-pink-300 text-[11px] font-semibold text-slate-950">Zoom Atap (19)</button>
                     </div>
                 </div>
                 <div id="publicRouteMap" class="w-full h-[430px] rounded-xl overflow-hidden border border-white/10"></div>
@@ -126,7 +126,7 @@ const pDest = [{{ $shipment->destination->latitude }}, {{ $shipment->destination
 let pCur = [{{ $initialPulse['current_lat'] ?? $shipment->origin->latitude }}, {{ $initialPulse['current_lng'] ?? $shipment->origin->longitude }}];
 
 const pubDoneLine = L.polyline([pOrigin, pCur], { color: '#38bdf8', weight: 4.5, opacity: 0.95 }).addTo(pubMap);
-const pubRemLine = L.polyline([pCur, pDest], { color: '#d946ef', weight: 3, opacity: 0.8 }).addTo(pubMap);
+const pubRemLine = L.polyline([pCur, pDest], { color: '#f4a8ce', weight: 3, opacity: 0.85 }).addTo(pubMap);
 
 L.circleMarker(pOrigin, { radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1 }).addTo(pubMap).bindTooltip('ASAL: {{ $shipment->origin->name }}', { permanent: true, direction: 'top' });
 L.circleMarker(pDest, { radius: 8, color: '#fff', weight: 2, fillColor: '#10b981', fillOpacity: 1 }).addTo(pubMap).bindTooltip('TUJUAN: {{ $shipment->destination->name }}', { permanent: true, direction: 'top' });

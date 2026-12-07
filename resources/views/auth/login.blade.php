@@ -6,7 +6,7 @@
 <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md cosmic-card rounded-3xl p-7 sm:p-8">
         <div class="flex items-center gap-3 mb-6">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-fuchsia-500 via-purple-500 to-cyan-500 shadow-[0_0_24px_rgba(168,85,247,0.45)] flex items-center justify-center">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-pink-300 via-purple-400 to-cyan-400 shadow-[0_0_24px_rgba(244,180,212,0.4)] flex items-center justify-center">
                 <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5-5h15l1.5 5M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/>
                 </svg>

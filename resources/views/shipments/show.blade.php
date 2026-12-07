@@ -135,7 +135,7 @@
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button type="button" onclick="fitFullRoute()" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/15 text-[11px] text-slate-200">Lihat Penuh</button>
-                    <button type="button" onclick="zoomDetailRooftop()" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/85 hover:bg-fuchsia-500 text-[11px] font-semibold text-white">Zoom Atap (19)</button>
+                    <button type="button" onclick="zoomDetailRooftop()" class="px-2.5 py-1 rounded-lg bg-pink-300/85 hover:bg-pink-200 text-[11px] font-semibold text-slate-950">Zoom Atap (19)</button>
                 </div>
             </div>
 
@@ -299,7 +299,7 @@ const eventPts = @json($shipment->trackingEvents->filter(fn($e) => $e->latitude 
 
 // Solid continuous polylines (Completed = Cyan, Remaining = Purple)
 const completedRouteLine = L.polyline([originPt, curPt], { color: '#38bdf8', weight: 4.5, opacity: 0.95 }).addTo(detailMap);
-const remainingRouteLine = L.polyline([curPt, destPt], { color: '#d946ef', weight: 3, opacity: 0.8 }).addTo(detailMap);
+const remainingRouteLine = L.polyline([curPt, destPt], { color: '#f4a8ce', weight: 3, opacity: 0.85 }).addTo(detailMap);
 
 L.circleMarker(originPt, { radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1 })
     .addTo(detailMap)

@@ -30,7 +30,7 @@
                     <stop offset="100%" stop-color="#0f172a" stop-opacity="0.1"/>
                 </radialGradient>
                 <linearGradient id="planetRing" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#ec4899" stop-opacity="0.12"/>
+                    <stop offset="0%" stop-color="#f9a8d4" stop-opacity="0.18"/>
                     <stop offset="30%" stop-color="#c084fc" stop-opacity="0.78"/>
                     <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.62"/>
                     <stop offset="100%" stop-color="#a855f7" stop-opacity="0.12"/>
@@ -78,7 +78,7 @@
             <div class="overflow-y-auto px-3.5 py-5">
                 {{-- Brand Logo --}}
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2 mb-6 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 via-purple-500 to-cyan-500 shadow-[0_0_22px_rgba(168,85,247,0.45)] flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-300 via-purple-400 to-cyan-400 shadow-[0_0_22px_rgba(244,180,212,0.4)] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5-5h15l1.5 5M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/>
                         </svg>
@@ -206,7 +206,7 @@
             {{-- Sidebar Footer Profile --}}
             <div class="border-t border-white/10 p-3.5 flex items-center justify-between gap-2 bg-black/20">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-fuchsia-500 to-indigo-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-pink-300 to-indigo-400 flex items-center justify-center text-xs font-bold text-slate-950 shrink-0">
                         {{ auth()->user()->initials }}
                     </div>
                     <div class="min-w-0">
@@ -287,7 +287,7 @@
                     {{-- User Pill --}}
                     <div class="relative">
                         <button type="button" onclick="toggleDropdown('userDropdown')" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition">
-                            <div class="w-7 h-7 rounded-full bg-gradient-to-br from-fuchsia-500 to-indigo-600 flex items-center justify-center text-[11px] font-bold text-white">
+                            <div class="w-7 h-7 rounded-full bg-gradient-to-br from-pink-300 to-indigo-400 flex items-center justify-center text-[11px] font-bold text-slate-950">
                                 {{ auth()->user()->initials }}
                             </div>
                             <div class="hidden sm:block text-left leading-tight">
