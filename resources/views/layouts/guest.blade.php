@@ -9,19 +9,54 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
-<body class="cosmic-bg min-h-screen text-slate-100 antialiased">
+<body class="cosmic-bg min-h-screen text-slate-100 antialiased selection:bg-purple-500/30">
     <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        <svg class="absolute -right-8 top-12 w-[440px] h-[290px] opacity-80" viewBox="0 0 440 290" fill="none">
+        <svg class="w-full h-full opacity-100" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <radialGradient id="guestPlanet" cx="35%" cy="30%" r="70%">
-                    <stop offset="0%" stop-color="#c084fc" stop-opacity="0.55"/>
-                    <stop offset="50%" stop-color="#7e22ce" stop-opacity="0.38"/>
-                    <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.15"/>
+                    <stop offset="0%" stop-color="#e9d5ff" stop-opacity="0.82"/>
+                    <stop offset="45%" stop-color="#9333ea" stop-opacity="0.62"/>
+                    <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.22"/>
                 </radialGradient>
+                <radialGradient id="guestPlanetBlue" cx="35%" cy="35%" r="70%">
+                    <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.52"/>
+                    <stop offset="55%" stop-color="#2563eb" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0.1"/>
+                </radialGradient>
+                <linearGradient id="guestRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ec4899" stop-opacity="0.14"/>
+                    <stop offset="30%" stop-color="#c084fc" stop-opacity="0.75"/>
+                    <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.62"/>
+                    <stop offset="100%" stop-color="#a855f7" stop-opacity="0.14"/>
+                </linearGradient>
             </defs>
-            <ellipse cx="235" cy="145" rx="185" ry="52" transform="rotate(-12 235 145)" stroke="#a855f7" stroke-opacity="0.35" stroke-width="2.2"/>
+            @for ($s = 0; $s < 110; $s++)
+                @php
+                    $cx = (($s * 197 + 31) % 98) + 1;
+                    $cy = (($s * 131 + 17) % 96) + 2;
+                    $r = ($s % 5 === 0) ? 1.8 : (($s % 2 === 0) ? 1.1 : 0.8);
+                    $op = ($s % 3 === 0) ? 0.88 : 0.45;
+                @endphp
+                <circle cx="{{ $cx }}%" cy="{{ $cy }}%" r="{{ $r }}" fill="{{ $s % 7 === 0 ? '#a5f3fc' : '#f1f5f9' }}" fill-opacity="{{ $op }}"/>
+            @endfor
+            <circle cx="84%" cy="19%" r="2.4" fill="#ffffff" fill-opacity="0.95"/>
+            <circle cx="67%" cy="14%" r="2.0" fill="#c4b5fd" fill-opacity="0.9"/>
+            <circle cx="38%" cy="22%" r="1.8" fill="#bae6fd" fill-opacity="0.85"/>
+        </svg>
+
+        <div class="shooting-star absolute top-28 right-[34%] w-32 h-[2px] bg-gradient-to-r from-white via-purple-300 to-transparent rounded-full opacity-0"></div>
+
+        <svg class="absolute -right-8 top-12 w-[500px] h-[330px] opacity-95" viewBox="0 0 440 290" fill="none">
+            <ellipse cx="235" cy="145" rx="185" ry="52" transform="rotate(-12 235 145)" stroke="url(#guestRing)" stroke-width="2.5"/>
+            <ellipse cx="235" cy="145" rx="158" ry="42" transform="rotate(-12 235 145)" stroke="#c084fc" stroke-opacity="0.32" stroke-width="1.2"/>
             <circle cx="235" cy="145" r="76" fill="url(#guestPlanet)"/>
+        </svg>
+
+        <svg class="absolute left-8 bottom-8 w-[240px] h-[180px] opacity-75" viewBox="0 0 220 160" fill="none">
+            <ellipse cx="110" cy="80" rx="92" ry="26" transform="rotate(14 110 80)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5"/>
+            <circle cx="110" cy="80" r="36" fill="url(#guestPlanetBlue)"/>
         </svg>
     </div>
 

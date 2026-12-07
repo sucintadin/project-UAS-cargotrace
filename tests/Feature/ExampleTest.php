@@ -9,9 +9,20 @@ class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_application_redirects_guests_to_login_and_serves_public_portal(): void
+    public function test_the_application_serves_public_landing_page_with_globe_and_public_portal(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        $this->seed();
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('CargoTrace')
+            ->assertSee('Pengiriman Laut')
+            ->assertSee('landingGlobe3d');
+
+        $this->get('/?mode=sea&q=SHP-')
+            ->assertStatus(200)
+            ->assertSee('Kargo Laut');
+
         $this->get('/portal')->assertStatus(200);
     }
 }
