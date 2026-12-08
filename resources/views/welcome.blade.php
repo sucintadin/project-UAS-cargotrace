@@ -248,12 +248,25 @@
                                 </span>
                             </div>
 
-                            <div class="p-3 rounded-xl bg-black/25 border border-white/10 text-xs space-y-1">
-                                <div class="text-white font-semibold truncate">
-                                    {{ $item->origin?->city ?? 'Origin' }} &rarr; {{ $item->destination?->city ?? 'Destination' }}
+                            <div class="p-3 rounded-xl bg-black/25 border border-white/10 text-xs space-y-1.5">
+                                <div class="text-white font-semibold">
+                                    {{ $item->origin?->city }} ({{ $item->origin?->country }}) &rarr; {{ $item->destination?->city }} ({{ $item->destination?->country }})
                                 </div>
-                                <div class="text-[11px] text-slate-400 truncate">Ekspedisi: {{ $item->carrier?->name ?? 'CargoTrace Line' }}</div>
-                                <div class="text-[11px] text-slate-300 truncate">Posisi: {{ $item->current_location_name ?? 'Dalam Perjalanan' }}</div>
+                                <div class="text-[11px] text-slate-300">
+                                    <span class="text-slate-400">Dari PT:</span> <strong class="text-cyan-200">{{ $item->shipper_company ?? $item->customer?->company_name ?? 'PT Nusantara Logistik' }}</strong>
+                                </div>
+                                <div class="text-[11px] text-slate-300">
+                                    <span class="text-slate-400">Tujuan PT:</span> <strong class="text-emerald-300">{{ $item->consignee_company ?? ($item->destination?->city.' Industrial Corp.') }}</strong>
+                                </div>
+                                <div class="text-[11px] text-slate-300">
+                                    <span class="text-slate-400">Muatan:</span> <strong class="text-white">{{ $item->cargo_type }}</strong> ({{ number_format($item->total_weight_kg, 0, ',', '.') }} kg)
+                                </div>
+                                <div class="text-[11px] text-pink-200/95 truncate" title="{{ $item->route_corridor }}">
+                                    <span class="text-slate-400">Jalur:</span> {{ $item->route_corridor ?? ($isSea ? 'Jalur Laut Internasional' : 'Jalur Darat Kontinental') }}
+                                </div>
+                                <div class="text-[11px] text-slate-400 truncate">
+                                    Armada: {{ $item->vessel_or_fleet_name ?? $item->carrier?->name }} • {{ $item->carrier?->name }}
+                                </div>
                             </div>
                         </div>
 
@@ -353,7 +366,7 @@
         .pointColor(d => d.mode === 'sea' ? '#38bdf8' : '#34d399')
         .pointAltitude(0.015)
         .pointRadius(0.42)
-        .pointLabel(d => `<div style="background:rgba(11,9,32,0.92);border:1px solid rgba(56,189,248,0.45);padding:7px 10px;border-radius:10px;font-size:11px;color:#fff;"><b>${d.shipment_number}</b> (${d.mode === 'sea' ? 'Kapal Laut' : 'Truk Darat'})<br>${d.origin_name} &rarr; ${d.destination_name}</div>`)
+        .pointLabel(d => `<div style="background:rgba(11,9,32,0.94);border:1px solid rgba(56,189,248,0.45);padding:8px 11px;border-radius:10px;font-size:11px;color:#fff;max-width:260px;"><b>${d.shipment_number}</b> (${d.mode === 'sea' ? 'Jalur Laut • Kapal' : 'Jalur Darat • Truk'})<br><span style="color:#a5f3fc;">Dari:</span> ${d.shipper_company || d.origin_name}<br><span style="color:#6ee7b7;">Tujuan:</span> ${d.consignee_company || d.destination_name}<br><span style="color:#fbcfe8;">Muatan:</span> ${d.cargo_type || 'Kargo'}<br><span style="color:#cbd5e1;">${d.origin_name} &rarr; ${d.destination_name} (${d.carrier})</span></div>`)
         .ringsData(routes.slice(0, 12))
         .ringLat(d => Number(d.current_lat))
         .ringLng(d => Number(d.current_lng))

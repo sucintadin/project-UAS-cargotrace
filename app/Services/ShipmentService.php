@@ -25,22 +25,31 @@ class ShipmentService
     {
         return DB::transaction(function () use ($data, $actor): Shipment {
             $origin = Location::query()->findOrFail($data['origin_location_id']);
+            $destination = Location::query()->findOrFail($data['destination_location_id']);
             $shipmentNumber = $data['shipment_number'] ?? $this->generateShipmentNumber();
 
             $initialStatus = isset($data['current_status'])
                 ? ShipmentStatus::from($data['current_status'])
                 : ShipmentStatus::Created;
 
+            $weightKg = (float) ($data['total_weight_kg'] ?? 0);
+            $mode = (string) $data['transport_mode'];
+
             $shipment = Shipment::query()->create([
                 'shipment_number' => $shipmentNumber,
                 'reference_code' => $data['reference_code'] ?? null,
                 'customer_id' => $data['customer_id'],
+                'shipper_company' => ! empty($data['shipper_company']) ? $data['shipper_company'] : RealCompanyCatalog::resolveCompany($origin, random_int(0, 9)),
+                'consignee_company' => ! empty($data['consignee_company']) ? $data['consignee_company'] : RealCompanyCatalog::resolveCompany($destination, random_int(0, 9)),
                 'carrier_id' => $data['carrier_id'],
                 'origin_location_id' => $data['origin_location_id'],
                 'destination_location_id' => $data['destination_location_id'],
-                'transport_mode' => $data['transport_mode'],
+                'transport_mode' => $mode,
+                'route_corridor' => ! empty($data['route_corridor']) ? $data['route_corridor'] : RealCompanyCatalog::resolveCorridor($origin, $destination, $mode),
+                'vessel_or_fleet_name' => ! empty($data['vessel_or_fleet_name']) ? $data['vessel_or_fleet_name'] : RealCompanyCatalog::resolveFleetUnit($mode, random_int(0, 9)),
                 'cargo_type' => $data['cargo_type'],
-                'total_weight_kg' => $data['total_weight_kg'] ?? 0,
+                'cargo_manifest' => ! empty($data['cargo_manifest']) ? $data['cargo_manifest'] : RealCompanyCatalog::buildCargoManifest((string) $data['cargo_type'], $weightKg, $mode),
+                'total_weight_kg' => $weightKg,
                 'total_volume_cbm' => $data['total_volume_cbm'] ?? 0,
                 'declared_value_usd' => $data['declared_value_usd'] ?? 0,
                 'current_status' => $initialStatus,

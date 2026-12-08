@@ -75,15 +75,24 @@
                             </span>
                         @endif
                     </div>
-                    <div class="text-xs text-slate-200 font-medium mt-1.5 truncate">
-                        {{ $item['origin_city'] }} &rarr; {{ $item['dest_city'] }}
+                    <div class="text-xs text-slate-200 font-semibold mt-1.5 truncate">
+                        {{ $item['origin_city'] }} ({{ $item['origin_country'] ?? '' }}) &rarr; {{ $item['dest_city'] }} ({{ $item['dest_country'] ?? '' }})
+                    </div>
+                    <div class="text-[11px] text-cyan-200/90 mt-1 truncate">
+                        Dari: {{ $item['shipper_company'] ?? '-' }}
+                    </div>
+                    <div class="text-[11px] text-emerald-300/90 truncate">
+                        Tujuan: {{ $item['consignee_company'] ?? '-' }}
+                    </div>
+                    <div class="text-[11px] text-pink-200/90 truncate">
+                        Bawa: {{ $item['cargo_type'] ?? '-' }} • {{ $item['mode'] === 'sea' ? 'Jalur Laut (Kapal)' : 'Jalur Darat (Truk)' }}
                     </div>
                     <div class="mt-2 w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
                         <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" data-prog-bar="{{ $item['id'] }}" style="width: {{ $item['progress_pct'] }}%"></div>
                     </div>
                     <div class="flex items-center justify-between mt-2 text-[11px]">
-                        <span class="text-slate-400">{{ $item['carrier'] }} • <span class="font-mono text-emerald-300" data-speed-id="{{ $item['id'] }}">{{ $item['speed_label'] }}</span></span>
-                        <span class="text-sky-400 font-semibold" data-rem-id="{{ $item['id'] }}">{{ $item['progress_pct'] }}% • {{ $item['remaining_km'] }} km</span>
+                        <span class="text-slate-400 truncate max-w-[160px]">{{ $item['carrier'] }} • <span class="font-mono text-emerald-300" data-speed-id="{{ $item['id'] }}">{{ $item['speed_label'] }}</span></span>
+                        <span class="text-sky-400 font-semibold shrink-0" data-rem-id="{{ $item['id'] }}">{{ $item['progress_pct'] }}% • {{ $item['remaining_km'] }} km</span>
                     </div>
                 </div>
             @endforeach
@@ -157,10 +166,14 @@ function makeFleetIcon(item) {
 
 function buildPopupHtml(item) {
     return `
-        <div class="text-xs min-w-[230px]">
+        <div class="text-xs min-w-[250px] space-y-1">
             <div class="font-bold text-white text-sm">${item.shipment_number}</div>
-            <div class="text-slate-200 mt-1"><b>Asal:</b> ${item.origin_city}</div>
-            <div class="text-emerald-300"><b>Tujuan:</b> ${item.dest_city}</div>
+            <div class="text-cyan-200"><b>Dari PT:</b> ${item.shipper_company || item.origin_city}</div>
+            <div class="text-emerald-300"><b>Tujuan PT:</b> ${item.consignee_company || item.dest_city}</div>
+            <div class="text-slate-200"><b>Rute:</b> ${item.origin_city} (${item.origin_country || ''}) &rarr; ${item.dest_city} (${item.dest_country || ''})</div>
+            <div class="text-pink-200"><b>Muatan:</b> ${item.cargo_manifest || item.cargo_type || '-'}</div>
+            <div class="text-slate-300"><b>Jalur:</b> ${item.route_corridor || item.mode}</div>
+            <div class="text-slate-400"><b>Armada:</b> ${item.vessel_or_fleet_name || item.carrier} (${item.carrier})</div>
             <div class="text-cyan-300 mt-1.5">Sudah sampai: <b>${item.progress_pct}%</b> (Sisa ${item.remaining_km} km)</div>
             <div class="text-emerald-300 font-mono text-[11px] mt-0.5">${item.speed_label || ''} • Arah ${item.heading_deg || 0}&deg;</div>
             <div class="text-slate-400 font-mono text-[10px] mt-0.5">GPS: ${Number(item.current_lat).toFixed(5)}, ${Number(item.current_lng).toFixed(5)}</div>

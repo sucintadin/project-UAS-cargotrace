@@ -54,9 +54,22 @@
                     </div>
                     <span class="px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-xs font-bold text-sky-300">{{ $shipment->current_status->value }}</span>
                 </div>
-                <div class="p-3.5 rounded-xl bg-black/25 border border-white/10 text-xs space-y-1.5">
-                    <div><span class="text-slate-400">Rute:</span> <strong class="text-white">{{ $shipment->origin?->city }} &rarr; {{ $shipment->destination?->city }}</strong></div>
-                    <div><span class="text-slate-400">Mitra Ekspedisi:</span> <strong class="text-cyan-300">{{ $shipment->carrier?->name }}</strong></div>
+                <div class="p-3.5 rounded-xl bg-black/25 border border-white/10 text-xs space-y-2">
+                    <div><span class="text-slate-400">Dari Perusahaan (Asal):</span> <strong class="text-cyan-200 block sm:inline">{{ $shipment->shipper_company ?? $shipment->customer?->company_name ?? 'PT Eksportir Resmi' }}</strong></div>
+                    <div><span class="text-slate-400">Pelabuhan / Hub Asal:</span> <strong class="text-white">{{ $shipment->origin?->name }} — {{ $shipment->origin?->city }}, {{ $shipment->origin?->country }}</strong></div>
+                    <div class="pt-1 border-t border-white/10"><span class="text-slate-400">Tujuan Perusahaan:</span> <strong class="text-emerald-300 block sm:inline">{{ $shipment->consignee_company ?? 'Perusahaan Penerima' }}</strong></div>
+                    <div><span class="text-slate-400">Pelabuhan / Hub Tujuan:</span> <strong class="text-white">{{ $shipment->destination?->name }} — {{ $shipment->destination?->city }}, {{ $shipment->destination?->country }}</strong></div>
+                    <div class="pt-1 border-t border-white/10"><span class="text-slate-400">Barang yang Dibawa:</span> <strong class="text-white">{{ $shipment->cargo_manifest ?? $shipment->cargo_type }}</strong></div>
+                    @if($shipment->items->isNotEmpty())
+                        <div class="flex flex-wrap gap-1.5 pt-0.5">
+                            @foreach($shipment->items as $cargoItem)
+                                <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] text-slate-200">{{ $cargoItem->description }} ({{ $cargoItem->quantity }} {{ $cargoItem->unit }})</span>
+                            @endforeach
+                        </div>
+                    @endif
+                    <div class="pt-1 border-t border-white/10"><span class="text-slate-400">Jalur &amp; Moda:</span> <strong class="text-pink-200">{{ $shipment->route_corridor ?? ($shipment->transport_mode === 'sea' ? 'Jalur Laut Internasional' : 'Jalur Darat Kontinental') }}</strong></div>
+                    <div><span class="text-slate-400">Armada / Kapal:</span> <strong class="text-white">{{ $shipment->vessel_or_fleet_name ?? $shipment->carrier?->name }}</strong></div>
+                    <div><span class="text-slate-400">Mitra Ekspedisi Resmi:</span> <strong class="text-cyan-300">{{ $shipment->carrier?->name }}</strong></div>
                     <div><span class="text-slate-400">Lokasi Terkini:</span> <strong class="text-white">{{ $shipment->current_location_name }}</strong></div>
                     <div><span class="text-slate-400">Progress Rute:</span> <strong id="pubProgress" class="text-emerald-300 font-mono">{{ $initialPulse['progress_pct'] ?? 0 }}%</strong> (Sisa <strong id="pubRemKm" class="font-mono text-white">{{ $initialPulse['remaining_km'] ?? 0 }}</strong> km)</div>
                     <div><span class="text-slate-400">Target ETA:</span> <strong class="text-slate-200">{{ $shipment->expected_arrival_at?->format('d M Y H:i') }} UTC</strong></div>
@@ -64,6 +77,18 @@
                         <div class="text-amber-300 font-semibold">Terlambat +{{ $shipment->delay_hours }} jam ({{ $shipment->delay_severity->value }})</div>
                     @endif
                 </div>
+
+                @if(!empty($liveWeather))
+                    <div class="p-3 rounded-xl bg-sky-500/5 border border-sky-400/25 text-[11px] space-y-1.5">
+                        <div class="font-bold text-cyan-300 uppercase tracking-wider text-[10px]">Data Cuaca Real-Time Pelabuhan (Open-Meteo API)</div>
+                        @foreach($liveWeather as $wx)
+                            <div class="flex items-center justify-between gap-2 text-slate-200">
+                                <span class="truncate">{{ $wx['name'] }} ({{ $wx['country'] }})</span>
+                                <span class="font-mono text-cyan-200 shrink-0">{{ $wx['temperature_c'] }}&deg;C • Angin {{ $wx['wind_kmh'] }} km/j • {{ $wx['condition'] }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
 
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Timeline Perjalanan</h3>

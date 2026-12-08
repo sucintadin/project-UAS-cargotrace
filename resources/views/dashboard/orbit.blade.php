@@ -394,18 +394,21 @@ function init3DGlobe() {
         .labelColor(() => 'rgba(226, 232, 240, 0.92)')
         .labelResolution(2)
         .pointLabel(d => `
-            <div style="background:rgba(11,9,32,0.94);border:1px solid rgba(56,189,248,0.45);padding:9px 11px;border-radius:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:11px;color:#fff;">
-                <div style="font-weight:700;color:#38bdf8;">${d.shipment_number} (${d.mode === 'sea' ? 'Kargo Laut' : 'Kargo Darat'})</div>
-                <div style="margin-top:2px;"><b>Asal:</b> ${d.origin_name} &rarr; <b>Tujuan:</b> ${d.destination_name}</div>
+            <div style="background:rgba(11,9,32,0.94);border:1px solid rgba(56,189,248,0.45);padding:9px 11px;border-radius:10px;font-family:Plus Jakarta Sans,sans-serif;font-size:11px;color:#fff;max-width:280px;">
+                <div style="font-weight:700;color:#38bdf8;">${d.shipment_number} (${d.mode === 'sea' ? 'Jalur Laut • Kapal' : 'Jalur Darat • Truk'})</div>
+                <div style="margin-top:3px;"><span style="color:#a5f3fc;"><b>Dari PT:</b></span> ${d.shipper_company || d.origin_name}</div>
+                <div><span style="color:#6ee7b7;"><b>Tujuan PT:</b></span> ${d.consignee_company || d.destination_name}</div>
+                <div style="margin-top:2px;"><b>Rute:</b> ${d.origin_name} (${d.origin_country || ''}) &rarr; ${d.destination_name} (${d.dest_country || ''})</div>
+                <div style="color:#fbcfe8;margin-top:2px;"><b>Muatan:</b> ${d.cargo_type || '-'}</div>
                 <div style="color:#34d399;margin-top:2px;">Sudah ${d.progress_pct || 50}% • Sisa ${d.remaining_km || '-'} km</div>
-                <div style="color:#94a3b8;margin-top:2px;">${d.carrier} • ${d.speed_label || 'Active'} • Arah ${d.heading_deg || 0}&deg;</div>
+                <div style="color:#94a3b8;margin-top:2px;">${d.vessel_or_fleet_name || d.carrier} • Arah ${d.heading_deg || 0}&deg;</div>
             </div>
         `)
         .onPointClick(d => {
             const box = document.getElementById('globeInspector');
-            document.getElementById('giNumber').textContent = d.shipment_number;
-            document.getElementById('giRoute').textContent = `Asal: ${d.origin_name} → Tujuan: ${d.destination_name}`;
-            document.getElementById('giMeta').textContent = `${d.carrier} (${d.mode === 'sea' ? 'KAPAL LAUT' : 'TRUK DARAT'}) • ${d.speed_label || ''} • Arah ${d.heading_deg || 0}°`;
+            document.getElementById('giNumber').textContent = `${d.shipment_number} • ${d.cargo_type || 'Cargo'}`;
+            document.getElementById('giRoute').textContent = `${d.shipper_company || d.origin_name} → ${d.consignee_company || d.destination_name}`;
+            document.getElementById('giMeta').textContent = `${d.route_corridor || (d.mode === 'sea' ? 'Jalur Laut' : 'Jalur Darat')} • ${d.vessel_or_fleet_name || d.carrier} (${d.carrier})`;
             document.getElementById('giProgress').textContent = `Progress: ${d.progress_pct || 0}% • Sisa ${d.remaining_km || 0} km`;
             document.getElementById('giCoords').textContent = `GPS: ${Number(d.current_lat).toFixed(5)}, ${Number(d.current_lng).toFixed(5)}`;
             document.getElementById('giLink').href = d.url;
@@ -518,15 +521,18 @@ function renderOrbitSatelliteRoutes() {
         }).addTo(orbitArcLayer);
 
         const marker = L.marker([r.current_lat, r.current_lng], { icon: makeDirectionalIcon(r) }).bindPopup(`
-            <div class="text-xs min-w-[230px]">
+            <div class="text-xs min-w-[250px] space-y-1">
                 <div class="font-bold text-white text-sm">${r.shipment_number}</div>
-                <div class="text-slate-200 mt-1"><b>Asal:</b> ${r.origin_name}</div>
-                <div class="text-emerald-300"><b>Tujuan:</b> ${r.destination_name}</div>
-                <div class="mt-1.5 text-cyan-300">Progress: <b>${r.progress_pct || 0}%</b> • Sisa ${r.remaining_km || 0} km</div>
-                <div class="text-slate-400 font-mono text-[11px] mt-0.5">${r.speed_label || 'Live'} • Arah ${r.heading_deg || 0}&deg;</div>
+                <div class="text-cyan-200"><b>Dari PT:</b> ${r.shipper_company || r.origin_name}</div>
+                <div class="text-emerald-300"><b>Tujuan PT:</b> ${r.consignee_company || r.destination_name}</div>
+                <div class="text-slate-200"><b>Rute:</b> ${r.origin_name} (${r.origin_country || ''}) &rarr; ${r.destination_name} (${r.dest_country || ''})</div>
+                <div class="text-pink-200"><b>Bawa:</b> ${r.cargo_manifest || r.cargo_type || '-'}</div>
+                <div class="text-slate-300"><b>Jalur:</b> ${r.route_corridor || r.mode}</div>
+                <div class="text-slate-400"><b>Armada:</b> ${r.vessel_or_fleet_name || r.carrier}</div>
+                <div class="mt-1.5 text-cyan-300">Progress: <b>${r.progress_pct || 0}%</b> • Sisa ${r.remaining_km || 0} km • Arah ${r.heading_deg || 0}&deg;</div>
                 <div class="mt-2 flex gap-2">
                     <button onclick="orbitMap.flyTo([${r.current_lat}, ${r.current_lng}], 19, {duration:1.2})" class="px-2 py-1 rounded bg-pink-300 text-slate-950 text-[11px] font-semibold">Zoom Atap (19)</button>
-                    <a href="${r.url}" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-semibold">Timeline</a>
+                    <a href="${r.url}" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-semibold">Detail Lengkap</a>
                 </div>
             </div>
         `).addTo(orbitArcLayer);

@@ -18,6 +18,7 @@ use App\Models\SystemSetting;
 use App\Models\TrackingEvent;
 use App\Models\User;
 use App\Services\EtaService;
+use App\Services\RealCompanyCatalog;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -27,6 +28,8 @@ class CargoTraceSeeder extends Seeder
     public function run(): void
     {
         if (User::query()->where('email', 'admin@cargotrace.io')->exists()) {
+            $this->enrichExistingRealData();
+
             return;
         }
 
@@ -91,35 +94,35 @@ class CargoTraceSeeder extends Seeder
         SystemSetting::setValue('group_scenario_name', 'Group A: Southeast Asia -> Europe (12h Threshold)', $admin->id, 'Active group scenario');
 
         $fastShip = Carrier::query()->create([
-            'name' => 'FastShip',
-            'code' => 'FST',
+            'name' => 'PT Samudera Indonesia Tbk',
+            'code' => 'SMDR',
             'transport_mode' => 'sea',
-            'contact_email' => 'dispatch@fastship.global',
-            'contact_phone' => '+65 6100 8820',
-            'website' => 'https://fastship.example.com',
+            'contact_email' => 'dispatch@samudera.id',
+            'contact_phone' => '+62 21 2567 6999',
+            'website' => 'https://www.samudera.id',
             'on_time_target_pct' => 94.00,
             'is_active' => true,
         ]);
 
         $cargoPro = Carrier::query()->create([
-            'name' => 'CargoPro',
-            'code' => 'CPR',
+            'name' => 'DHL Global Forwarding',
+            'code' => 'DHLGF',
             'transport_mode' => 'road',
-            'contact_email' => 'ops@cargopro.io',
-            'contact_phone' => '+1 800 555 0149',
-            'website' => 'https://cargopro.example.com',
-            'on_time_target_pct' => 84.00,
+            'contact_email' => 'ops@dhlforwarding.com',
+            'contact_phone' => '+49 228 182 0',
+            'website' => 'https://www.dhl.com',
+            'on_time_target_pct' => 88.00,
             'is_active' => true,
         ]);
 
         $logisticsPartners = Carrier::query()->create([
-            'name' => 'Logistics Partners',
-            'code' => 'LGP',
+            'name' => 'A.P. Moller - Maersk',
+            'code' => 'MAEU',
             'transport_mode' => 'multimodal',
-            'contact_email' => 'desk@logisticspartners.eu',
-            'contact_phone' => '+31 10 555 9200',
-            'website' => 'https://logisticspartners.example.com',
-            'on_time_target_pct' => 90.00,
+            'contact_email' => 'desk@maersk.com',
+            'contact_phone' => '+45 33 63 33 63',
+            'website' => 'https://www.maersk.com',
+            'on_time_target_pct' => 92.00,
             'is_active' => true,
         ]);
 
@@ -502,17 +505,24 @@ class CargoTraceSeeder extends Seeder
         };
 
         $eval = $etaService->evaluate($expectedArrival, $estimatedArrival, 12.0);
+        $weightKg = (float) rand(1200, 18500);
+        $seedIdx = (int) crc32($number);
 
         $shipment = Shipment::query()->create([
             'shipment_number' => $number,
             'reference_code' => 'PO-'.substr(md5($number), 0, 6),
             'customer_id' => $customer->id,
+            'shipper_company' => RealCompanyCatalog::resolveCompany($origin, $seedIdx),
+            'consignee_company' => RealCompanyCatalog::resolveCompany($destination, $seedIdx + 1),
             'carrier_id' => $carrier->id,
             'origin_location_id' => $origin->id,
             'destination_location_id' => $destination->id,
             'transport_mode' => $mode,
+            'route_corridor' => RealCompanyCatalog::resolveCorridor($origin, $destination, $mode),
+            'vessel_or_fleet_name' => RealCompanyCatalog::resolveFleetUnit($mode, $seedIdx),
             'cargo_type' => $cargoType,
-            'total_weight_kg' => rand(1200, 18500),
+            'cargo_manifest' => RealCompanyCatalog::buildCargoManifest($cargoType, $weightKg, $mode),
+            'total_weight_kg' => $weightKg,
             'total_volume_cbm' => rand(8, 54),
             'declared_value_usd' => rand(18000, 195000),
             'current_status' => $status,
@@ -621,5 +631,39 @@ class CargoTraceSeeder extends Seeder
         }
 
         return $shipment;
+    }
+
+    private function enrichExistingRealData(): void
+    {
+        $carrierUpgrades = [
+            'FST' => ['name' => 'PT Samudera Indonesia Tbk', 'code' => 'SMDR', 'contact_email' => 'dispatch@samudera.id', 'website' => 'https://www.samudera.id'],
+            'CPR' => ['name' => 'DHL Global Forwarding', 'code' => 'DHLGF', 'contact_email' => 'ops@dhlforwarding.com', 'website' => 'https://www.dhl.com'],
+            'LGP' => ['name' => 'A.P. Moller - Maersk', 'code' => 'MAEU', 'contact_email' => 'desk@maersk.com', 'website' => 'https://www.maersk.com'],
+        ];
+
+        foreach ($carrierUpgrades as $oldCode => $attrs) {
+            Carrier::query()->where('code', $oldCode)->update($attrs);
+        }
+
+        Shipment::query()
+            ->with(['origin', 'destination'])
+            ->where(function ($q): void {
+                $q->whereNull('shipper_company')
+                    ->orWhereNull('consignee_company')
+                    ->orWhereNull('route_corridor')
+                    ->orWhereNull('vessel_or_fleet_name')
+                    ->orWhereNull('cargo_manifest');
+            })
+            ->chunkById(50, function ($chunk): void {
+                foreach ($chunk as $s) {
+                    $seedIdx = (int) crc32((string) $s->shipment_number);
+                    $s->shipper_company = $s->shipper_company ?: RealCompanyCatalog::resolveCompany($s->origin, $seedIdx);
+                    $s->consignee_company = $s->consignee_company ?: RealCompanyCatalog::resolveCompany($s->destination, $seedIdx + 1);
+                    $s->route_corridor = $s->route_corridor ?: RealCompanyCatalog::resolveCorridor($s->origin, $s->destination, (string) $s->transport_mode);
+                    $s->vessel_or_fleet_name = $s->vessel_or_fleet_name ?: RealCompanyCatalog::resolveFleetUnit((string) $s->transport_mode, $seedIdx);
+                    $s->cargo_manifest = $s->cargo_manifest ?: RealCompanyCatalog::buildCargoManifest((string) $s->cargo_type, (float) $s->total_weight_kg, (string) $s->transport_mode);
+                    $s->save();
+                }
+            });
     }
 }

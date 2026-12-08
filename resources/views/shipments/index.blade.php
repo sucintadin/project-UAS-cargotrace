@@ -86,15 +86,17 @@
                             </td>
                             <td class="px-4 py-4">
                                 <div class="font-semibold text-white">{{ $s->cargo_type }}</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">{{ $s->customer?->company_name ?? $s->customer?->name }}</div>
+                                <div class="text-[11px] text-cyan-200 mt-0.5">Dari: {{ $s->shipper_company ?? $s->customer?->company_name ?? $s->customer?->name }}</div>
+                                <div class="text-[11px] text-emerald-300">Tujuan: {{ $s->consignee_company ?? '-' }}</div>
                             </td>
                             <td class="px-4 py-4">
-                                <div class="text-slate-200 font-medium">{{ $s->origin?->city }} &rarr; {{ $s->destination?->city }}</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5 truncate max-w-[210px]">{{ $s->current_location_name }}</div>
+                                <div class="text-slate-200 font-medium">{{ $s->origin?->city }} ({{ $s->origin?->country }}) &rarr; {{ $s->destination?->city }} ({{ $s->destination?->country }})</div>
+                                <div class="text-[11px] text-pink-200/90 mt-0.5 truncate max-w-[240px]" title="{{ $s->route_corridor }}">{{ $s->route_corridor ?? $s->current_location_name }}</div>
                             </td>
                             <td class="px-4 py-4">
                                 <div class="text-slate-200 font-medium">{{ $s->carrier?->name }}</div>
-                                <div class="text-[11px] {{ $s->transport_mode === 'sea' ? 'text-cyan-400' : 'text-emerald-400' }} uppercase font-semibold mt-0.5">{{ $s->transport_mode }}</div>
+                                <div class="text-[11px] text-slate-400 truncate max-w-[180px]">{{ $s->vessel_or_fleet_name ?? '-' }}</div>
+                                <div class="text-[11px] {{ $s->transport_mode === 'sea' ? 'text-cyan-400' : 'text-emerald-400' }} uppercase font-semibold mt-0.5">{{ $s->transport_mode === 'sea' ? 'JALUR LAUT (KAPAL)' : 'JALUR DARAT (TRUK)' }}</div>
                             </td>
                             <td class="px-4 py-4">
                                 <span class="inline-flex px-2.5 py-1 rounded-full border text-[10px] font-bold tracking-wider {{ $statusClass }}">

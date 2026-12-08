@@ -14,6 +14,7 @@ use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\User;
 use App\Services\ExceptionService;
+use App\Services\ExternalIntelligenceService;
 use App\Services\ShipmentService;
 use App\Services\TrackingService;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,6 +28,7 @@ class ShipmentWebController extends Controller
         private readonly ShipmentService $shipmentService,
         private readonly TrackingService $trackingService,
         private readonly ExceptionService $exceptionService,
+        private readonly ExternalIntelligenceService $externalService,
     ) {}
 
     public function index(Request $request): View
@@ -42,7 +44,10 @@ class ShipmentWebController extends Controller
             $query->where(function (Builder $q) use ($search): void {
                 $q->where('shipment_number', 'like', "%{$search}%")
                     ->orWhere('reference_code', 'like', "%{$search}%")
+                    ->orWhere('shipper_company', 'like', "%{$search}%")
+                    ->orWhere('consignee_company', 'like', "%{$search}%")
                     ->orWhere('cargo_type', 'like', "%{$search}%")
+                    ->orWhere('route_corridor', 'like', "%{$search}%")
                     ->orWhere('current_location_name', 'like', "%{$search}%");
             });
         }
@@ -131,10 +136,14 @@ class ShipmentWebController extends Controller
             'exceptions.resolver',
         ]);
 
+        $locs = collect([$shipment->origin, $shipment->destination])->filter();
+        $liveWeather = $this->externalService->getMaritimeWeatherForLocations($locs);
+
         return view('shipments.show', [
             'shipment' => $shipment,
             'locations' => Location::query()->orderBy('name')->get(),
             'allowedTransitions' => $shipment->current_status->allowedTransitions(),
+            'liveWeather' => $liveWeather,
         ]);
     }
 

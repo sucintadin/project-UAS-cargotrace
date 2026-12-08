@@ -10,6 +10,7 @@ use App\Models\Location;
 use App\Models\Shipment;
 use App\Services\DashboardMetricsService;
 use App\Services\ExternalIntelligenceService;
+use App\Services\RealCompanyCatalog;
 use App\Services\RealtimeTelemetryService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -47,14 +48,19 @@ class DashboardController extends Controller
         $carrierCount = Carrier::query()->count();
 
         $showcaseQuery = Shipment::query()
-            ->with(['origin', 'destination', 'carrier'])
+            ->with(['origin', 'destination', 'carrier', 'items'])
             ->when($mode !== 'all', fn (Builder $q) => $q->where('transport_mode', $mode))
             ->when($search !== '', function (Builder $q) use ($search): void {
                 $q->where(function (Builder $sub) use ($search): void {
                     $sub->where('shipment_number', 'like', "%{$search}%")
+                        ->orWhere('shipper_company', 'like', "%{$search}%")
+                        ->orWhere('consignee_company', 'like', "%{$search}%")
+                        ->orWhere('cargo_type', 'like', "%{$search}%")
+                        ->orWhere('cargo_manifest', 'like', "%{$search}%")
+                        ->orWhere('route_corridor', 'like', "%{$search}%")
                         ->orWhere('current_location_name', 'like', "%{$search}%")
-                        ->orWhereHas('origin', fn (Builder $loc) => $loc->where('city', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"))
-                        ->orWhereHas('destination', fn (Builder $loc) => $loc->where('city', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"))
+                        ->orWhereHas('origin', fn (Builder $loc) => $loc->where('city', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")->orWhere('country', 'like', "%{$search}%"))
+                        ->orWhereHas('destination', fn (Builder $loc) => $loc->where('city', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%")->orWhere('country', 'like', "%{$search}%"))
                         ->orWhereHas('carrier', fn (Builder $car) => $car->where('name', 'like', "%{$search}%"));
                 });
             })
@@ -76,7 +82,12 @@ class DashboardController extends Controller
                     'id' => $s->id,
                     'shipment_number' => $s->shipment_number,
                     'mode' => $s->transport_mode,
-                    'carrier' => $s->carrier?->name ?? 'Carrier',
+                    'carrier' => $s->carrier?->name ?? 'PT Samudera Indonesia Tbk',
+                    'shipper_company' => $s->shipper_company ?? RealCompanyCatalog::resolveCompany($s->origin, $s->id),
+                    'consignee_company' => $s->consignee_company ?? RealCompanyCatalog::resolveCompany($s->destination, $s->id + 1),
+                    'cargo_type' => $s->cargo_type,
+                    'route_corridor' => $s->route_corridor ?? RealCompanyCatalog::resolveCorridor($s->origin, $s->destination, (string) $s->transport_mode),
+                    'vessel_or_fleet_name' => $s->vessel_or_fleet_name ?? RealCompanyCatalog::resolveFleetUnit((string) $s->transport_mode, $s->id),
                     'origin_name' => $s->origin?->city ?? $s->origin?->name ?? 'Origin',
                     'destination_name' => $s->destination?->city ?? $s->destination?->name ?? 'Destination',
                     'origin_lat' => (float) ($s->origin?->latitude ?? 0),
@@ -93,10 +104,9 @@ class DashboardController extends Controller
 
         if (empty($globeRoutes)) {
             $globeRoutes = [
-                ['id' => 1, 'shipment_number' => 'SHP-2026-001284', 'mode' => 'sea', 'carrier' => 'Oceanic Freight Lines', 'origin_name' => 'Jakarta', 'destination_name' => 'Rotterdam', 'origin_lat' => -6.10, 'origin_lng' => 106.88, 'dest_lat' => 51.92, 'dest_lng' => 4.47, 'current_lat' => 12.78, 'current_lng' => 45.03, 'is_delayed' => false],
-                ['id' => 2, 'shipment_number' => 'SHP-2026-001285', 'mode' => 'sea', 'carrier' => 'Pacific Maritime Corp', 'origin_name' => 'Singapore', 'destination_name' => 'Tokyo', 'origin_lat' => 1.26, 'origin_lng' => 103.82, 'dest_lat' => 35.65, 'dest_lng' => 139.77, 'current_lat' => 22.30, 'current_lng' => 114.17, 'is_delayed' => false],
-                ['id' => 3, 'shipment_number' => 'SHP-2026-001286', 'mode' => 'road', 'carrier' => 'TransContinental Express', 'origin_name' => 'Frankfurt', 'destination_name' => 'Milan', 'origin_lat' => 50.11, 'origin_lng' => 8.68, 'dest_lat' => 45.46, 'dest_lng' => 9.19, 'current_lat' => 47.37, 'current_lng' => 8.54, 'is_delayed' => false],
-                ['id' => 4, 'shipment_number' => 'SHP-2026-001287', 'mode' => 'road', 'carrier' => 'TransContinental Express', 'origin_name' => 'Detroit', 'destination_name' => 'Los Angeles', 'origin_lat' => 42.33, 'origin_lng' => -83.04, 'dest_lat' => 33.74, 'dest_lng' => -118.27, 'current_lat' => 39.74, 'current_lng' => -104.99, 'is_delayed' => true],
+                ['id' => 1, 'shipment_number' => 'SHP-2026-001280', 'mode' => 'sea', 'carrier' => 'PT Samudera Indonesia Tbk', 'shipper_company' => 'PT Astra International Tbk (Jakarta)', 'consignee_company' => 'ASML Netherlands B.V. (Rotterdam Hub)', 'cargo_type' => 'Industrial Turbine Components', 'route_corridor' => 'Jalur Laut: Jakarta → Selat Malaka → Terusan Suez → Rotterdam', 'vessel_or_fleet_name' => 'MV Samudera Nusantara', 'origin_name' => 'Jakarta', 'destination_name' => 'Rotterdam', 'origin_lat' => -6.10, 'origin_lng' => 106.88, 'dest_lat' => 51.92, 'dest_lng' => 4.47, 'current_lat' => 12.78, 'current_lng' => 45.03, 'is_delayed' => false],
+                ['id' => 2, 'shipment_number' => 'SHP-2026-001285', 'mode' => 'sea', 'carrier' => 'A.P. Moller - Maersk', 'shipper_company' => 'PSA Corporation Ltd (Singapore)', 'consignee_company' => 'Toyota Tsusho Corporation (Tokyo)', 'cargo_type' => 'Semiconductor & Electronics', 'route_corridor' => 'Jalur Laut: Singapura → Laut Tiongkok Selatan → Tokyo', 'vessel_or_fleet_name' => 'MV Maersk Java', 'origin_name' => 'Singapura', 'destination_name' => 'Tokyo', 'origin_lat' => 1.26, 'origin_lng' => 103.82, 'dest_lat' => 35.65, 'dest_lng' => 139.77, 'current_lat' => 22.30, 'current_lng' => 114.17, 'is_delayed' => false],
+                ['id' => 3, 'shipment_number' => 'SHP-2026-001286', 'mode' => 'road', 'carrier' => 'DHL Global Forwarding', 'shipper_company' => 'PT Astra Daihatsu Motor (Cikarang)', 'consignee_company' => 'PT Unilever Indonesia Tbk (Jakarta)', 'cargo_type' => 'Automotive Components', 'route_corridor' => 'Jalur Darat: Tol Trans-Jawa (Priok – Cikarang)', 'vessel_or_fleet_name' => 'Trailer Kontainer 40ft Volvo FH16', 'origin_name' => 'Jakarta', 'destination_name' => 'Bekasi', 'origin_lat' => -6.10, 'origin_lng' => 106.88, 'dest_lat' => -6.29, 'dest_lng' => 107.15, 'current_lat' => -6.19, 'current_lng' => 107.01, 'is_delayed' => false],
             ];
         }
 

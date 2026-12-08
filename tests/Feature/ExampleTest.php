@@ -17,7 +17,9 @@ class ExampleTest extends TestCase
             ->assertStatus(200)
             ->assertSee('CargoTrace')
             ->assertSee('Pengiriman Laut')
-            ->assertSee('landingGlobe3d');
+            ->assertSee('landingGlobe3d')
+            ->assertSee('Dari PT:')
+            ->assertSee('Jalur:');
 
         $this->get('/?mode=sea&q=SHP-')
             ->assertStatus(200)
