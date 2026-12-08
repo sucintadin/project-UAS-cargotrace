@@ -164,8 +164,9 @@ const pOrigin = [{{ $shipment->origin->latitude }}, {{ $shipment->origin->longit
 const pDest = [{{ $shipment->destination->latitude }}, {{ $shipment->destination->longitude }}];
 let pCur = [{{ $initialPulse['current_lat'] ?? $shipment->origin->latitude }}, {{ $initialPulse['current_lng'] ?? $shipment->origin->longitude }}];
 
-const pubDoneLine = L.polyline([pOrigin, pCur], { color: '#38bdf8', weight: 4.5, opacity: 0.95 }).addTo(pubMap);
-const pubRemLine = L.polyline([pCur, pDest], { color: '#f4a8ce', weight: 3, opacity: 0.85 }).addTo(pubMap);
+const pubDoneLine = L.polyline([pOrigin, pCur], { color: '#38bdf8', weight: 4.5, opacity: 0.95, className: 'leaflet-glow-track' }).addTo(pubMap);
+const pubRemLine = L.polyline([pCur, pDest], { color: '#f4a8ce', weight: 3, opacity: 0.85, className: 'leaflet-glow-track' }).addTo(pubMap);
+const pubFlowLine = L.polyline([pOrigin, pCur, pDest], { color: '#ffffff', weight: 2.5, opacity: 0.9, dashArray: '14 50', className: 'leaflet-flow-pulse' }).addTo(pubMap);
 
 L.circleMarker(pOrigin, { radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1 }).addTo(pubMap).bindTooltip('ASAL: {{ $shipment->origin->name }}', { permanent: true, direction: 'top' });
 L.circleMarker(pDest, { radius: 8, color: '#fff', weight: 2, fillColor: '#10b981', fillOpacity: 1 }).addTo(pubMap).bindTooltip('TUJUAN: {{ $shipment->destination->name }}', { permanent: true, direction: 'top' });
@@ -204,6 +205,7 @@ setInterval(async () => {
             pubVehicle.setLatLng(pCur);
             pubDoneLine.setLatLngs([pOrigin, pCur]);
             pubRemLine.setLatLngs([pCur, pDest]);
+            pubFlowLine.setLatLngs([pOrigin, pCur, pDest]);
         }
     } catch (e) {}
 }, 1000);

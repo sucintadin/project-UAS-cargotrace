@@ -129,6 +129,24 @@
     border-radius: 12px !important;
 }
 
+.leaflet-glow-track {
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.65));
+}
+
+@keyframes routeFlowPulse {
+    from {
+        stroke-dashoffset: 64;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.leaflet-flow-pulse {
+    animation: routeFlowPulse 1.4s linear infinite;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
+}
+
 @keyframes twinkle {
     0%, 100% { opacity: 0.25; }
     50% { opacity: 0.95; }

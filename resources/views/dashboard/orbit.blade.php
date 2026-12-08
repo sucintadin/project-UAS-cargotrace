@@ -228,6 +228,7 @@ let orbitArcLayer = null;
 let orbitMarkerMap = {};
 let orbitCompletedLineMap = {};
 let orbitRemainingLineMap = {};
+let orbitPulseLineMap = {};
 let orbitBaseLayers = {};
 let currentOrbitBase = 'sat';
 
@@ -347,10 +348,15 @@ function deduplicateArcs(routes) {
             seen.set(key, r);
         }
     });
-    return Array.from(seen.values());
+    const dualArcs = [];
+    seen.forEach(r => {
+        dualArcs.push({ ...r, _isPulse: false });
+        dualArcs.push({ ...r, _isPulse: true });
+    });
+    return dualArcs;
 }
 
-// --- Real 3D Earth Globe via Globe.gl (Crisp Solid Arcs Hugging the Sphere) ---
+// --- Real 3D Earth Globe via Globe.gl (Solid Glowing Base + Live Traveling Energy Pulses) ---
 function init3DGlobe() {
     const container = document.getElementById('globe3dContainer');
     if (typeof Globe === 'undefined') {
@@ -371,15 +377,28 @@ function init3DGlobe() {
         .arcStartLng(d => Number(d.origin_lng))
         .arcEndLat(d => Number(d.dest_lat))
         .arcEndLng(d => Number(d.dest_lng))
-        .arcColor(d => d.has_exception ? '#fb7185' : (d.mode === 'sea' ? '#38bdf8' : '#34d399'))
-        .arcAltitude(d => d.mode === 'sea' ? 0.16 : 0.09)
-        .arcCurveResolution(64)
-        .arcStroke(0.42)
+        .arcColor(d => {
+            if (d._isPulse) {
+                if (d.has_exception || d.is_delayed) return ['rgba(252, 231, 243, 0.15)', '#f9a8d4', '#ffffff'];
+                return d.mode === 'sea'
+                    ? ['rgba(224, 242, 254, 0.15)', '#7dd3fc', '#ffffff']
+                    : ['rgba(209, 250, 229, 0.15)', '#6ee7b7', '#ffffff'];
+            }
+            if (d.has_exception) return 'rgba(249, 168, 212, 0.48)';
+            return d.mode === 'sea' ? 'rgba(56, 189, 248, 0.42)' : 'rgba(52, 211, 153, 0.42)';
+        })
+        .arcAltitude(d => (d.mode === 'sea' ? 0.16 : 0.09) + (d._isPulse ? 0.004 : 0))
+        .arcCurveResolution(72)
+        .arcStroke(d => d._isPulse ? 0.65 : 0.28)
+        .arcDashLength(d => d._isPulse ? 0.25 : 1)
+        .arcDashGap(d => d._isPulse ? 0.75 : 0)
+        .arcDashInitialGap(d => d._isPulse ? ((Number(d.id) % 10) * 0.1) : 0)
+        .arcDashAnimateTime(d => d._isPulse ? (2100 + (Number(d.id) % 5) * 320) : 0)
         .pointLat(d => Number(d.current_lat))
         .pointLng(d => Number(d.current_lng))
-        .pointColor(d => d.has_exception ? '#fb7185' : (d.is_delayed ? '#fbbf24' : (d.mode === 'sea' ? '#38bdf8' : '#34d399')))
-        .pointAltitude(0.012)
-        .pointRadius(0.36)
+        .pointColor(d => d.has_exception ? '#f9a8d4' : (d.is_delayed ? '#fbbf24' : (d.mode === 'sea' ? '#38bdf8' : '#34d399')))
+        .pointAltitude(0.006)
+        .pointRadius(0.28)
         .pointResolution(16)
         .ringLat(d => Number(d.current_lat))
         .ringLng(d => Number(d.current_lng))
@@ -535,19 +554,25 @@ function renderOrbitSatelliteRoutes() {
     orbitMarkerMap = {};
     orbitCompletedLineMap = {};
     orbitRemainingLineMap = {};
+    orbitPulseLineMap = {};
 
     filteredRoutes().forEach(r => {
         const doneColor = r.mode === 'sea' ? '#38bdf8' : '#34d399';
-        const remColor = r.is_delayed ? '#fb7185' : '#a855f7';
+        const remColor = r.is_delayed ? '#fb7185' : '#f4a8ce';
 
-        // Solid line: Origin -> Current Position (Completed path)
+        // Solid glowing line: Origin -> Current Position (Completed path)
         const completedLine = L.polyline([[r.origin_lat, r.origin_lng], [r.current_lat, r.current_lng]], {
-            color: doneColor, weight: 3, opacity: 0.92
+            color: doneColor, weight: 3.5, opacity: 0.92, className: 'leaflet-glow-track'
         }).addTo(orbitArcLayer);
 
-        // Solid line: Current Position -> Destination (Remaining path)
+        // Solid glowing line: Current Position -> Destination (Remaining path)
         const remainingLine = L.polyline([[r.current_lat, r.current_lng], [r.dest_lat, r.dest_lng]], {
-            color: remColor, weight: 2, opacity: 0.55
+            color: remColor, weight: 2.5, opacity: 0.65, className: 'leaflet-glow-track'
+        }).addTo(orbitArcLayer);
+
+        // Animated luminous flow stream traveling Origin -> Current -> Destination
+        const pulseLine = L.polyline([[r.origin_lat, r.origin_lng], [r.current_lat, r.current_lng], [r.dest_lat, r.dest_lng]], {
+            color: '#ffffff', weight: 2.4, opacity: 0.88, dashArray: '14 50', className: 'leaflet-flow-pulse'
         }).addTo(orbitArcLayer);
 
         const marker = L.marker([r.current_lat, r.current_lng], { icon: makeDirectionalIcon(r) }).bindPopup(`
@@ -569,6 +594,7 @@ function renderOrbitSatelliteRoutes() {
 
         orbitCompletedLineMap[r.id] = completedLine;
         orbitRemainingLineMap[r.id] = remainingLine;
+        orbitPulseLineMap[r.id] = pulseLine;
         orbitMarkerMap[r.id] = marker;
     });
 }
@@ -623,6 +649,9 @@ setInterval(async () => {
                 }
                 if (orbitRemainingLineMap[r.id]) {
                     orbitRemainingLineMap[r.id].setLatLngs([[r.current_lat, r.current_lng], [r.dest_lat, r.dest_lng]]);
+                }
+                if (orbitPulseLineMap[r.id]) {
+                    orbitPulseLineMap[r.id].setLatLngs([[r.origin_lat, r.origin_lng], [r.current_lat, r.current_lng], [r.dest_lat, r.dest_lng]]);
                 }
             });
         }

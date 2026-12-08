@@ -205,13 +205,19 @@ function buildPopupHtml(item) {
     `;
 }
 
+const pulseLineMap = {};
+
 fleetItems.forEach(item => {
     const completedLine = L.polyline([[item.origin_lat, item.origin_lng], [item.current_lat, item.current_lng]], {
-        color: '#38bdf8', weight: 3.5, opacity: 0.92
+        color: '#38bdf8', weight: 3.5, opacity: 0.92, className: 'leaflet-glow-track'
     }).addTo(fleetMap);
 
     const remainingLine = L.polyline([[item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]], {
-        color: item.is_delayed ? '#fb7185' : '#f4a8ce', weight: 2.5, opacity: 0.78
+        color: item.is_delayed ? '#fb7185' : '#f4a8ce', weight: 2.5, opacity: 0.78, className: 'leaflet-glow-track'
+    }).addTo(fleetMap);
+
+    const pulseLine = L.polyline([[item.origin_lat, item.origin_lng], [item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]], {
+        color: '#ffffff', weight: 2.4, opacity: 0.88, dashArray: '14 50', className: 'leaflet-flow-pulse'
     }).addTo(fleetMap);
 
     const marker = L.marker([item.current_lat, item.current_lng], { icon: makeFleetIcon(item) }).addTo(fleetMap);
@@ -219,6 +225,7 @@ fleetItems.forEach(item => {
 
     completedLineMap[item.id] = completedLine;
     remainingLineMap[item.id] = remainingLine;
+    pulseLineMap[item.id] = pulseLine;
     markerMap[item.id] = marker;
 });
 
@@ -292,6 +299,9 @@ setInterval(async () => {
             }
             if (!isFleetInteracting && remainingLineMap[item.id]) {
                 remainingLineMap[item.id].setLatLngs([[item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]]);
+            }
+            if (!isFleetInteracting && pulseLineMap[item.id]) {
+                pulseLineMap[item.id].setLatLngs([[item.origin_lat, item.origin_lng], [item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]]);
             }
             const speedEl = document.querySelector(`[data-speed-id="${item.id}"]`);
             if (speedEl) speedEl.textContent = item.speed_label;

@@ -340,9 +340,10 @@ let curPt = [{{ $shipment->current_latitude ?? $shipment->origin?->latitude ?? 0
 @endphp
 const eventPts = @json($eventPtsData);
 
-// Solid continuous polylines (Completed = Cyan, Remaining = Purple)
-const completedRouteLine = L.polyline([originPt, curPt], { color: '#38bdf8', weight: 4.5, opacity: 0.95 }).addTo(detailMap);
-const remainingRouteLine = L.polyline([curPt, destPt], { color: '#f4a8ce', weight: 3, opacity: 0.85 }).addTo(detailMap);
+// Solid glowing continuous polylines + animated flowing light stream
+const completedRouteLine = L.polyline([originPt, curPt], { color: '#38bdf8', weight: 4.5, opacity: 0.95, className: 'leaflet-glow-track' }).addTo(detailMap);
+const remainingRouteLine = L.polyline([curPt, destPt], { color: '#f4a8ce', weight: 3, opacity: 0.85, className: 'leaflet-glow-track' }).addTo(detailMap);
+const flowRouteLine = L.polyline([originPt, curPt, destPt], { color: '#ffffff', weight: 2.5, opacity: 0.9, dashArray: '14 50', className: 'leaflet-flow-pulse' }).addTo(detailMap);
 
 L.circleMarker(originPt, { radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1 })
     .addTo(detailMap)
@@ -418,6 +419,7 @@ async function pollShipmentPulse() {
             liveVehicleMarker.setLatLng(curPt);
             completedRouteLine.setLatLngs([originPt, curPt]);
             remainingRouteLine.setLatLngs([curPt, destPt]);
+            flowRouteLine.setLatLngs([originPt, curPt, destPt]);
 
             if (liveVehicleMarker.isPopupOpen()) {
                 liveVehicleMarker.setPopupContent(`

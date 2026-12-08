@@ -342,6 +342,12 @@
         return;
     }
 
+    const dualArcs = [];
+    routes.forEach(r => {
+        dualArcs.push({ ...r, _isPulse: false });
+        dualArcs.push({ ...r, _isPulse: true });
+    });
+
     const globe = Globe()(container)
         .width(container.clientWidth)
         .height(container.clientHeight)
@@ -351,21 +357,34 @@
         .showAtmosphere(true)
         .atmosphereColor('#a855f7')
         .atmosphereAltitude(0.24)
-        .arcsData(routes)
+        .arcsData(dualArcs)
         .arcStartLat(d => Number(d.origin_lat))
         .arcStartLng(d => Number(d.origin_lng))
         .arcEndLat(d => Number(d.dest_lat))
         .arcEndLng(d => Number(d.dest_lng))
-        .arcColor(d => d.is_delayed ? '#fbbf24' : (d.mode === 'sea' ? '#38bdf8' : '#34d399'))
-        .arcAltitude(d => d.mode === 'sea' ? 0.16 : 0.09)
-        .arcCurveResolution(64)
-        .arcStroke(0.45)
+        .arcColor(d => {
+            if (d._isPulse) {
+                if (d.is_delayed) return ['rgba(252, 231, 243, 0.15)', '#f9a8d4', '#ffffff'];
+                return d.mode === 'sea'
+                    ? ['rgba(224, 242, 254, 0.15)', '#7dd3fc', '#ffffff']
+                    : ['rgba(209, 250, 229, 0.15)', '#6ee7b7', '#ffffff'];
+            }
+            if (d.is_delayed) return 'rgba(249, 168, 212, 0.48)';
+            return d.mode === 'sea' ? 'rgba(56, 189, 248, 0.44)' : 'rgba(52, 211, 153, 0.44)';
+        })
+        .arcAltitude(d => (d.mode === 'sea' ? 0.16 : 0.09) + (d._isPulse ? 0.004 : 0))
+        .arcCurveResolution(72)
+        .arcStroke(d => d._isPulse ? 0.65 : 0.30)
+        .arcDashLength(d => d._isPulse ? 0.25 : 1)
+        .arcDashGap(d => d._isPulse ? 0.75 : 0)
+        .arcDashInitialGap(d => d._isPulse ? ((Number(d.id) % 10) * 0.1) : 0)
+        .arcDashAnimateTime(d => d._isPulse ? (2100 + (Number(d.id) % 5) * 320) : 0)
         .pointsData(routes)
         .pointLat(d => Number(d.current_lat))
         .pointLng(d => Number(d.current_lng))
         .pointColor(d => d.mode === 'sea' ? '#38bdf8' : '#34d399')
-        .pointAltitude(0.015)
-        .pointRadius(0.42)
+        .pointAltitude(0.007)
+        .pointRadius(0.30)
         .pointLabel(d => `<div style="background:rgba(11,9,32,0.94);border:1px solid rgba(56,189,248,0.45);padding:8px 11px;border-radius:10px;font-size:11px;color:#fff;max-width:260px;"><b>${d.shipment_number}</b> (${d.mode === 'sea' ? 'Jalur Laut • Kapal' : 'Jalur Darat • Truk'})<br><span style="color:#a5f3fc;">Dari:</span> ${d.shipper_company || d.origin_name}<br><span style="color:#6ee7b7;">Tujuan:</span> ${d.consignee_company || d.destination_name}<br><span style="color:#fbcfe8;">Muatan:</span> ${d.cargo_type || 'Kargo'}<br><span style="color:#cbd5e1;">${d.origin_name} &rarr; ${d.destination_name} (${d.carrier})</span></div>`)
         .ringsData(routes.slice(0, 12))
         .ringLat(d => Number(d.current_lat))
