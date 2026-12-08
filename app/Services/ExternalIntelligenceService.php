@@ -153,60 +153,114 @@ class ExternalIntelligenceService
     }
 
     /**
-     * Fetch FX rates for freight settlement via Frankfurter API with graceful fallback.
+     * Fetch FX rates for ALL world currencies via Open ExchangeRate-API / Frankfurter with deterministic fallback.
      *
-     * @return array{ok: bool, source: string, base: string, date: string, rates: array<string, float>, error: ?string}
+     * @return array{ok: bool, source: string, base: string, date: string, count: int, rates: array<string, float>, meta: array<string, array{name: string, country: string}>, error: ?string}
      */
     public function getExchangeRates(string $base = 'USD'): array
     {
-        $base = strtoupper($base);
+        $base = strtoupper(preg_replace('/[^A-Za-z]/', '', $base) ?: 'USD');
+        if (strlen($base) !== 3) {
+            $base = 'USD';
+        }
 
-        return Cache::remember("cargotrace.fx.{$base}", 1800, function () use ($base): array {
-            $url = (string) config('cargotrace.external.currency_url');
+        return Cache::remember("cargotrace.world_fx.{$base}", 1800, function () use ($base): array {
+            $worldUrl = rtrim((string) config('cargotrace.external.world_currency_url', 'https://open.er-api.com/v6/latest'), '/');
+            $frankfurterUrl = (string) config('cargotrace.external.currency_url');
             $timeout = (int) config('cargotrace.external.timeout_seconds', 5);
+            $meta = WorldCurrencyCatalog::metadataMap();
 
             try {
                 $response = Http::timeout($timeout)
                     ->acceptJson()
-                    ->get($url, [
-                        'from' => $base,
-                        'to' => 'IDR,EUR,SGD,JPY,GBP,CNY,AUD',
-                    ]);
+                    ->get("{$worldUrl}/{$base}");
 
-                if ($response->successful()) {
+                if ($response->successful() && $response->json('result') === 'success') {
                     $rates = $response->json('rates');
-                    if (is_array($rates) && ! empty($rates)) {
+                    if (is_array($rates) && count($rates) > 20) {
+                        unset($rates[$base]);
+                        $cleanRates = $this->prioritizeWorldRates(array_map('floatval', $rates));
+
                         return [
                             'ok' => true,
-                            'source' => 'frankfurter_live',
+                            'source' => 'open_er_api_live',
                             'base' => $base,
-                            'date' => (string) ($response->json('date') ?? now()->toDateString()),
-                            'rates' => array_map('floatval', $rates),
+                            'date' => now()->toDateString(),
+                            'count' => count($cleanRates),
+                            'rates' => $cleanRates,
+                            'meta' => $meta,
                             'error' => null,
                         ];
                     }
                 }
             } catch (Throwable $e) {
-                Log::warning('Currency FX API failed, using fallback rates.', ['error' => $e->getMessage()]);
+                Log::warning('Open ER-API world FX failed, trying Frankfurter.', ['error' => $e->getMessage()]);
             }
+
+            try {
+                $response = Http::timeout($timeout)
+                    ->acceptJson()
+                    ->get($frankfurterUrl, ['from' => $base]);
+
+                if ($response->successful()) {
+                    $rates = $response->json('rates');
+                    if (is_array($rates) && ! empty($rates)) {
+                        $merged = array_merge(WorldCurrencyCatalog::crossRates($base), array_map('floatval', $rates));
+                        unset($merged[$base]);
+                        $cleanRates = $this->prioritizeWorldRates($merged);
+
+                        return [
+                            'ok' => true,
+                            'source' => 'frankfurter_live',
+                            'base' => $base,
+                            'date' => (string) ($response->json('date') ?? now()->toDateString()),
+                            'count' => count($cleanRates),
+                            'rates' => $cleanRates,
+                            'meta' => $meta,
+                            'error' => null,
+                        ];
+                    }
+                }
+            } catch (Throwable $e) {
+                Log::warning('Currency FX API failed, using world fallback rates.', ['error' => $e->getMessage()]);
+            }
+
+            $fallbackRates = $this->prioritizeWorldRates(WorldCurrencyCatalog::crossRates($base));
 
             return [
                 'ok' => false,
                 'source' => 'fallback_reference',
                 'base' => $base,
                 'date' => now()->toDateString(),
-                'rates' => [
-                    'IDR' => 15850.00,
-                    'EUR' => 0.92,
-                    'SGD' => 1.34,
-                    'JPY' => 151.40,
-                    'GBP' => 0.79,
-                    'CNY' => 7.24,
-                    'AUD' => 1.53,
-                ],
-                'error' => 'Using cached reference exchange rates (live FX feed unreachable).',
+                'count' => count($fallbackRates),
+                'rates' => $fallbackRates,
+                'meta' => $meta,
+                'error' => 'Using built-in global reference exchange rates (live FX feed unreachable).',
             ];
         });
+    }
+
+    /**
+     * Keep major trade & CargoTrace corridor currencies first, followed alphabetically by all remaining currencies.
+     *
+     * @param  array<string, float>  $rates
+     * @return array<string, float>
+     */
+    private function prioritizeWorldRates(array $rates): array
+    {
+        $priority = ['USD', 'IDR', 'EUR', 'SGD', 'JPY', 'GBP', 'CNY', 'AUD', 'MYR', 'KRW', 'THB', 'SAR', 'AED', 'CAD', 'CHF', 'INR', 'HKD', 'TWD', 'VND', 'PHP'];
+        $ordered = [];
+
+        foreach ($priority as $code) {
+            if (isset($rates[$code])) {
+                $ordered[$code] = $rates[$code];
+                unset($rates[$code]);
+            }
+        }
+
+        ksort($rates);
+
+        return $ordered + $rates;
     }
 
     /**

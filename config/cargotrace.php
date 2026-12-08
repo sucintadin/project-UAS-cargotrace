@@ -12,6 +12,7 @@ return [
         'geocoding_url' => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org/search'),
         'geocoding_user_agent' => env('NOMINATIM_USER_AGENT', 'CargoTraceSpaceVisibility/1.0 (contact@cargotrace.local)'),
         'currency_url' => env('FRANKFURTER_URL', 'https://api.frankfurter.app/latest'),
+        'world_currency_url' => env('WORLD_FX_URL', 'https://open.er-api.com/v6/latest'),
         'timeout_seconds' => (int) env('EXTERNAL_API_TIMEOUT', 5),
     ],
 ];

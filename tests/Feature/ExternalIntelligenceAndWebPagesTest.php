@@ -54,6 +54,12 @@ class ExternalIntelligenceAndWebPagesTest extends TestCase
         $this->get('/analytics')->assertStatus(200)->assertSee('Laporan Kinerja');
         $this->get('/exceptions')->assertStatus(200)->assertSee('Peringatan Anomali');
         $this->get('/intelligence/maritime')->assertStatus(200)->assertSee('Kondisi Maritim');
+        $this->get('/intelligence/currency?base=USD')
+            ->assertStatus(200)
+            ->assertSee('Kurs Valuta Seluruh Dunia')
+            ->assertSee('SAR')
+            ->assertSee('MYR')
+            ->assertSee('KRW');
         $this->get('/admin/settings')->assertStatus(200)->assertSee('Konfigurasi SLA');
 
         $this->getJson('/realtime/orbit')->assertStatus(200)->assertJsonStructure(['server_time', 'metrics', 'headline']);
