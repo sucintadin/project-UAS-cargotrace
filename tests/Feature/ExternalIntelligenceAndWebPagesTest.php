@@ -62,6 +62,10 @@ class ExternalIntelligenceAndWebPagesTest extends TestCase
         $this->getJson('/realtime/news')->assertStatus(200)->assertJsonStructure(['server_time', 'items']);
 
         $sampleShipment = Shipment::query()->firstOrFail();
+        $this->get("/shipments/{$sampleShipment->id}")
+            ->assertStatus(200)
+            ->assertSee($sampleShipment->shipment_number)
+            ->assertSee('Detail Barang');
         $this->getJson("/realtime/shipments/{$sampleShipment->id}")
             ->assertStatus(200)
             ->assertJsonStructure(['server_time', 'current_lat', 'current_lng', 'heading_deg', 'progress_pct', 'remaining_km']);

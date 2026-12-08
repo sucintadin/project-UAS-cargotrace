@@ -321,18 +321,24 @@ function switchDetailBase(key) {
 }
 switchDetailBase('street');
 
-const originPt = [{{ $shipment->origin->latitude }}, {{ $shipment->origin->longitude }}];
-const destPt = [{{ $shipment->destination->latitude }}, {{ $shipment->destination->longitude }}];
-let curPt = [{{ $shipment->current_latitude ?? $shipment->origin->latitude }}, {{ $shipment->current_longitude ?? $shipment->origin->longitude }}];
+const originPt = [{{ $shipment->origin?->latitude ?? 0 }}, {{ $shipment->origin?->longitude ?? 0 }}];
+const destPt = [{{ $shipment->destination?->latitude ?? 0 }}, {{ $shipment->destination?->longitude ?? 0 }}];
+let curPt = [{{ $shipment->current_latitude ?? $shipment->origin?->latitude ?? 0 }}, {{ $shipment->current_longitude ?? $shipment->origin?->longitude ?? 0 }}];
 
-const eventPts = @json($shipment->trackingEvents->filter(fn($e) => $e->latitude && $e->longitude)->map(fn($e) => [
-    'lat' => $e->latitude,
-    'lng' => $e->longitude,
-    'title' => $e->event_type,
-    'loc' => $e->location_name,
-    'time' => $e->occurred_at?->format('Y-m-d H:i'),
-    'exc' => $e->is_exception
-])->values());
+@php
+    $eventPtsData = $shipment->trackingEvents
+        ->filter(fn ($e) => $e->latitude && $e->longitude)
+        ->map(fn ($e) => [
+            'lat' => $e->latitude,
+            'lng' => $e->longitude,
+            'title' => $e->event_type,
+            'loc' => $e->location_name,
+            'time' => $e->occurred_at?->format('Y-m-d H:i'),
+            'exc' => $e->is_exception,
+        ])
+        ->values();
+@endphp
+const eventPts = @json($eventPtsData);
 
 // Solid continuous polylines (Completed = Cyan, Remaining = Purple)
 const completedRouteLine = L.polyline([originPt, curPt], { color: '#38bdf8', weight: 4.5, opacity: 0.95 }).addTo(detailMap);
