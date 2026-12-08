@@ -288,6 +288,9 @@ function setRadarMode(mode) {
     }
 }
 
+let isGlobeDragging = false;
+let isOrbitMapDragging = false;
+
 function toggleGlobeSpin() {
     globeSpinning = !globeSpinning;
     if (globeInstance) {
@@ -430,8 +433,22 @@ function init3DGlobe() {
     const controls = globeInstance.controls();
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.45;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.12;
     controls.minDistance = 160;
     controls.maxDistance = 420;
+    controls.addEventListener('start', () => {
+        isGlobeDragging = true;
+        if (controls.autoRotate) {
+            controls.autoRotate = false;
+            globeSpinning = false;
+            const btn = document.getElementById('btnToggleSpin');
+            if (btn) btn.innerHTML = '&#9654; Lanjut Putar';
+        }
+    });
+    controls.addEventListener('end', () => {
+        setTimeout(() => { isGlobeDragging = false; }, 250);
+    });
 
     updateGlobeData();
     setTimeout(() => {
@@ -480,16 +497,29 @@ function makeDirectionalIcon(r) {
 
 function initOrbitSatelliteMap() {
     if (!orbitMap) {
-        orbitMap = L.map('orbitSatelliteMap', { center: [15, 75], zoom: 3, maxZoom: 21 });
+        orbitMap = L.map('orbitSatelliteMap', {
+            center: [15, 75],
+            zoom: 3,
+            minZoom: 2,
+            maxZoom: 21,
+            inertia: false,
+            bounceAtZoomLimits: false,
+            worldCopyJump: true,
+            maxBounds: [[-85, -1800], [85, 1800]],
+            maxBoundsViscosity: 1.0,
+            zoomSnap: 0.5
+        });
+        orbitMap.on('dragstart zoomstart', () => { isOrbitMapDragging = true; });
+        orbitMap.on('dragend zoomend', () => { setTimeout(() => { isOrbitMapDragging = false; }, 250); });
         orbitBaseLayers = {
             street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-                maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Maps (Peta Jalan Asli)'
+                maxNativeZoom: 20, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; Google Maps (Peta Jalan Asli)'
             }),
             sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-                maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid HD'
+                maxNativeZoom: 20, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; Google Satellite Hybrid HD'
             }),
             osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors'
+                maxNativeZoom: 19, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; OpenStreetMap contributors'
             })
         };
         orbitBaseLayers.sat.addTo(orbitMap);
@@ -535,7 +565,7 @@ function renderOrbitSatelliteRoutes() {
                     <a href="${r.url}" class="px-2 py-1 rounded bg-sky-600 text-white text-[11px] font-semibold">Detail Lengkap</a>
                 </div>
             </div>
-        `).addTo(orbitArcLayer);
+        `, { autoPan: false }).addTo(orbitArcLayer);
 
         orbitCompletedLineMap[r.id] = completedLine;
         orbitRemainingLineMap[r.id] = remainingLine;
@@ -579,11 +609,11 @@ setInterval(async () => {
         document.getElementById('kpiExcSub').textContent = m.exception_rate_pct + '%';
 
         orbitRoutes = m.routes;
-        if (globeInstance) {
+        if (globeInstance && !isGlobeDragging) {
             const routes = filteredRoutes();
             globeInstance.pointsData(routes).ringsData(routes.slice(0, 24));
         }
-        if (radarMode === 'satellite' && orbitMap) {
+        if (radarMode === 'satellite' && orbitMap && !isOrbitMapDragging) {
             filteredRoutes().forEach(r => {
                 if (orbitMarkerMap[r.id]) {
                     orbitMarkerMap[r.id].setLatLng([r.current_lat, r.current_lng]);

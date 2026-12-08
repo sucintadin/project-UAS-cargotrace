@@ -132,10 +132,24 @@
 @if($shipment)
 @push('scripts')
 <script>
-const pubMap = L.map('publicRouteMap', { maxZoom: 21 }).setView([{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}], 4);
+let isPubInteracting = false;
+const pubMap = L.map('publicRouteMap', {
+    center: [{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}],
+    zoom: 4,
+    minZoom: 2,
+    maxZoom: 21,
+    inertia: false,
+    bounceAtZoomLimits: false,
+    worldCopyJump: true,
+    maxBounds: [[-85, -1800], [85, 1800]],
+    maxBoundsViscosity: 1.0,
+    zoomSnap: 0.5
+});
+pubMap.on('dragstart zoomstart', () => { isPubInteracting = true; });
+pubMap.on('dragend zoomend', () => { setTimeout(() => { isPubInteracting = false; }, 250); });
 const pubBaseLayers = {
-    street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Maps' }),
-    sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid' })
+    street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; Google Maps' }),
+    sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; Google Satellite Hybrid' })
 };
 pubBaseLayers.street.addTo(pubMap);
 
@@ -186,10 +200,11 @@ setInterval(async () => {
         document.getElementById('pubClock').textContent = p.server_time;
         document.getElementById('pubProgress').textContent = p.progress_pct + '%';
         document.getElementById('pubRemKm').textContent = p.remaining_km;
-        pubVehicle.setLatLng(pCur);
-        pubVehicle.setIcon(makePubIcon(p.heading_deg));
-        pubDoneLine.setLatLngs([pOrigin, pCur]);
-        pubRemLine.setLatLngs([pCur, pDest]);
+        if (!isPubInteracting) {
+            pubVehicle.setLatLng(pCur);
+            pubDoneLine.setLatLngs([pOrigin, pCur]);
+            pubRemLine.setLatLngs([pCur, pDest]);
+        }
     } catch (e) {}
 }, 1000);
 </script>

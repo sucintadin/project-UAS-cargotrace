@@ -105,18 +105,38 @@
 <script>
 let fleetItems = @json($fleetData);
 let selectedShipmentId = fleetItems.length ? fleetItems[0].id : null;
+let isFleetInteracting = false;
 
-const fleetMap = L.map('fleetSatelliteMap', { center: [24, -15], zoom: 2, maxZoom: 21 });
+const fleetMap = L.map('fleetSatelliteMap', {
+    center: [24, -15],
+    zoom: 2,
+    minZoom: 2,
+    maxZoom: 21,
+    inertia: false,
+    bounceAtZoomLimits: false,
+    worldCopyJump: true,
+    maxBounds: [[-85, -1800], [85, 1800]],
+    maxBoundsViscosity: 1.0,
+    zoomSnap: 0.5
+});
+
+fleetMap.on('dragstart', () => {
+    isFleetInteracting = true;
+    const tog = document.getElementById('followTargetToggle');
+    if (tog && tog.checked) tog.checked = false;
+});
+fleetMap.on('zoomstart', () => { isFleetInteracting = true; });
+fleetMap.on('dragend zoomend', () => { setTimeout(() => { isFleetInteracting = false; }, 250); });
 
 const fleetBaseLayers = {
     street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-        maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Maps (Peta Jalan Asli)'
+        maxNativeZoom: 20, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; Google Maps (Peta Jalan Asli)'
     }),
     sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-        maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid HD'
+        maxNativeZoom: 20, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; Google Satellite Hybrid HD'
     }),
     osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors'
+        maxNativeZoom: 19, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; OpenStreetMap contributors'
     })
 };
 
@@ -195,7 +215,7 @@ fleetItems.forEach(item => {
     }).addTo(fleetMap);
 
     const marker = L.marker([item.current_lat, item.current_lng], { icon: makeFleetIcon(item) }).addTo(fleetMap);
-    marker.bindPopup(buildPopupHtml(item));
+    marker.bindPopup(buildPopupHtml(item), { autoPan: false });
 
     completedLineMap[item.id] = completedLine;
     remainingLineMap[item.id] = remainingLine;
@@ -258,20 +278,19 @@ setInterval(async () => {
 
         data.items.forEach(item => {
             const marker = markerMap[item.id];
-            if (marker) {
+            if (marker && !isFleetInteracting) {
                 marker.setLatLng([item.current_lat, item.current_lng]);
-                marker.setIcon(makeFleetIcon(item));
                 if (marker.isPopupOpen()) {
                     marker.setPopupContent(buildPopupHtml(item));
                 }
                 if (follow && selectedShipmentId === item.id) {
-                    fleetMap.panTo([item.current_lat, item.current_lng], { animate: true });
+                    fleetMap.panTo([item.current_lat, item.current_lng], { animate: false });
                 }
             }
-            if (completedLineMap[item.id]) {
+            if (!isFleetInteracting && completedLineMap[item.id]) {
                 completedLineMap[item.id].setLatLngs([[item.origin_lat, item.origin_lng], [item.current_lat, item.current_lng]]);
             }
-            if (remainingLineMap[item.id]) {
+            if (!isFleetInteracting && remainingLineMap[item.id]) {
                 remainingLineMap[item.id].setLatLngs([[item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]]);
             }
             const speedEl = document.querySelector(`[data-speed-id="${item.id}"]`);

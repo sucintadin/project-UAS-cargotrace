@@ -285,11 +285,25 @@
 
 @push('scripts')
 <script>
-const detailMap = L.map('shipmentDetailMap', { maxZoom: 21 }).setView([{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}], 4);
+let isDetailInteracting = false;
+const detailMap = L.map('shipmentDetailMap', {
+    center: [{{ $shipment->current_latitude ?? 0 }}, {{ $shipment->current_longitude ?? 0 }}],
+    zoom: 4,
+    minZoom: 2,
+    maxZoom: 21,
+    inertia: false,
+    bounceAtZoomLimits: false,
+    worldCopyJump: true,
+    maxBounds: [[-85, -1800], [85, 1800]],
+    maxBoundsViscosity: 1.0,
+    zoomSnap: 0.5
+});
+detailMap.on('dragstart zoomstart', () => { isDetailInteracting = true; });
+detailMap.on('dragend zoomend', () => { setTimeout(() => { isDetailInteracting = false; }, 250); });
 const detailBaseLayers = {
-    street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Maps (Peta Jalan Asli)' }),
-    sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, attribution: '&copy; Google Satellite Hybrid HD' }),
-    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap contributors' })
+    street: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; Google Maps (Peta Jalan Asli)' }),
+    sat: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxNativeZoom: 20, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; Google Satellite Hybrid HD' }),
+    osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 21, keepBuffer: 4, updateWhenIdle: false, attribution: '&copy; OpenStreetMap contributors' })
 };
 detailBaseLayers.street.addTo(detailMap);
 
@@ -362,7 +376,7 @@ function makeLiveArrowIcon(deg) {
 }
 
 const liveVehicleMarker = L.marker(curPt, { icon: makeLiveArrowIcon(0), zIndexOffset: 1000 }).addTo(detailMap);
-liveVehicleMarker.bindPopup('<b>{{ $shipment->shipment_number }}</b><br>Memuat posisi live...');
+liveVehicleMarker.bindPopup('<b>{{ $shipment->shipment_number }}</b><br>Memuat posisi live...', { autoPan: false });
 
 function fitFullRoute() {
     detailMap.fitBounds([originPt, destPt], { padding: [55, 55] });
@@ -394,20 +408,21 @@ async function pollShipmentPulse() {
         document.getElementById('sdCoords').textContent = `${Number(p.current_lat).toFixed(5)}, ${Number(p.current_lng).toFixed(5)}`;
         document.getElementById('sdProgressBar').style.width = p.progress_pct + '%';
 
-        liveVehicleMarker.setLatLng(curPt);
-        liveVehicleMarker.setIcon(makeLiveArrowIcon(p.heading_deg));
-        completedRouteLine.setLatLngs([originPt, curPt]);
-        remainingRouteLine.setLatLngs([curPt, destPt]);
+        if (!isDetailInteracting) {
+            liveVehicleMarker.setLatLng(curPt);
+            completedRouteLine.setLatLngs([originPt, curPt]);
+            remainingRouteLine.setLatLngs([curPt, destPt]);
 
-        if (liveVehicleMarker.isPopupOpen()) {
-            liveVehicleMarker.setPopupContent(`
-                <div class="text-xs">
-                    <div class="font-bold text-white">${p.shipment_number}</div>
-                    <div class="text-slate-200 mt-1">${p.origin_city} &rarr; ${p.dest_city}</div>
-                    <div class="text-emerald-300 mt-1">Sudah sampai: <b>${p.progress_pct}%</b> (Sisa ${p.remaining_km} km)</div>
-                    <div class="text-cyan-300 font-mono text-[11px] mt-0.5">${p.speed_label} • Arah ${p.heading_deg}&deg;</div>
-                </div>
-            `);
+            if (liveVehicleMarker.isPopupOpen()) {
+                liveVehicleMarker.setPopupContent(`
+                    <div class="text-xs">
+                        <div class="font-bold text-white">${p.shipment_number}</div>
+                        <div class="text-slate-200 mt-1">${p.origin_city} &rarr; ${p.dest_city}</div>
+                        <div class="text-emerald-300 mt-1">Sudah sampai: <b>${p.progress_pct}%</b> (Sisa ${p.remaining_km} km)</div>
+                        <div class="text-cyan-300 font-mono text-[11px] mt-0.5">${p.speed_label} • Arah ${p.heading_deg}&deg;</div>
+                    </div>
+                `);
+            }
         }
     } catch (e) {
         // Silent retry next second

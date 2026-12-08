@@ -110,6 +110,8 @@
 .leaflet-container {
     background: #060919 !important;
     font-family: 'Plus Jakarta Sans', sans-serif !important;
+    touch-action: none;
+    overscroll-behavior: contain;
 }
 
 .leaflet-popup-content-wrapper,
