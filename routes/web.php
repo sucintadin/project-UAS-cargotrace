@@ -13,6 +13,7 @@ Route::get('/', [DashboardController::class, 'home'])->name('home');
 
 Route::get('/portal', [PublicPortalController::class, 'index'])->name('public.portal');
 Route::get('/portal/pulse/{shipmentNumber}', [PublicPortalController::class, 'pulse'])->name('public.portal.pulse');
+Route::get('/realtime/public-news', [DashboardController::class, 'realtimePublicNews'])->name('realtime.public-news');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

@@ -41,6 +41,10 @@
                 <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h4v4H3V7zm7 0h4v4h-4V7zm7 0h4v4h-4V7zM3 14h4v4H3v-4zm7 0h4v4h-4v-4zm7 0h4v4h-4v-4z"/></svg>
                 Katalog Rute &amp; Armada
             </a>
+            <a href="#berita-logistik" class="inline-flex items-center gap-1.5 hover:text-white transition">
+                <svg class="w-4 h-4 text-pink-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>
+                Berita Logistik
+            </a>
             <a href="#profil-hub" class="inline-flex items-center gap-1.5 hover:text-white transition">
                 <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 11v5m0-8h.01"/></svg>
                 Profil Jaringan &amp; Hub
@@ -279,6 +283,60 @@
         @endif
     </section>
 
+    {{-- Berita & Warta Logistik Terkini Section --}}
+    <section id="berita-logistik" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-lg sm:text-xl font-bold text-white">Berita &amp; Warta Logistik Dunia</h2>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                        LIVE FEED • <span id="publicNewsClock" class="font-mono">{{ $newsServerTime ?? now()->format('H:i:s') }}</span>
+                    </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">Kabar terkini pelabuhan Indonesia, pelayaran internasional, dan pemantauan rantai pasok real-time.</p>
+            </div>
+            @auth
+                <a href="{{ route('intelligence.news') }}" class="text-xs font-semibold text-pink-200 hover:underline">Lihat Semua Warta &rarr;</a>
+            @else
+                <a href="{{ route('login') }}" class="text-xs font-semibold text-pink-200 hover:underline">Masuk untuk Radar Intelijen Lengkap &rarr;</a>
+            @endauth
+        </div>
+
+        <div id="publicNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            @foreach(($newsItems ?? []) as $news)
+                @php
+                    $isExternal = str_starts_with((string) ($news['url'] ?? ''), 'http');
+                    $catColor = str_contains((string) ($news['category'] ?? ''), 'INDONESIA')
+                        ? 'text-pink-200 bg-pink-300/10 border-pink-300/30'
+                        : (str_contains((string) ($news['category'] ?? ''), 'ANOMALY')
+                            ? 'text-amber-300 bg-amber-500/10 border-amber-400/30'
+                            : 'text-cyan-300 bg-cyan-500/10 border-cyan-400/30');
+                @endphp
+                <article class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold tracking-wider uppercase {{ $catColor }}">
+                                {{ $news['category'] ?? 'MARITIME WIRE' }}
+                            </span>
+                            <span class="font-mono text-[11px] text-slate-400">{{ $news['time'] ?? '' }}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white leading-snug line-clamp-2">{{ $news['title'] ?? '' }}</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">{{ $news['summary'] ?? '' }}</p>
+                    </div>
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                        <span class="text-slate-400 truncate">Sumber: <strong class="text-slate-200">{{ $news['source'] ?? 'CargoTrace' }}</strong></span>
+                        @if(!empty($news['url']))
+                            <a href="{{ $news['url'] }}" target="{{ $isExternal ? '_blank' : '_self' }}" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 font-semibold shrink-0">
+                                Baca Berita &rarr;
+                            </a>
+                        @endif
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </section>
+
     {{-- Profil Jaringan & Layanan Section --}}
     <section id="profil-hub" class="cosmic-card rounded-3xl p-6 sm:p-8 space-y-6">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -416,6 +474,46 @@
             globe.width(container.clientWidth).height(container.clientHeight);
         }
     });
+})();
+
+(function () {
+    function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    setInterval(async () => {
+        try {
+            const res = await fetch('{{ route("realtime.public-news") }}', { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) return;
+            const data = await res.json();
+            const clk = document.getElementById('publicNewsClock');
+            if (clk) clk.textContent = data.server_time;
+            const grid = document.getElementById('publicNewsGrid');
+            if (!grid || !Array.isArray(data.items) || !data.items.length) return;
+            grid.innerHTML = data.items.map(news => {
+                const isExt = String(news.url || '').startsWith('http');
+                const cat = String(news.category || '');
+                const catColor = cat.includes('INDONESIA')
+                    ? 'text-pink-200 bg-pink-300/10 border-pink-300/30'
+                    : (cat.includes('ANOMALY') ? 'text-amber-300 bg-amber-500/10 border-amber-400/30' : 'text-cyan-300 bg-cyan-500/10 border-cyan-400/30');
+                return `
+                    <article class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold tracking-wider uppercase ${catColor}">${esc(news.category)}</span>
+                                <span class="font-mono text-[11px] text-slate-400">${esc(news.time)}</span>
+                            </div>
+                            <h3 class="text-sm font-bold text-white leading-snug line-clamp-2">${esc(news.title)}</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">${esc(news.summary)}</p>
+                        </div>
+                        <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                            <span class="text-slate-400 truncate">Sumber: <strong class="text-slate-200">${esc(news.source || 'CargoTrace')}</strong></span>
+                            ${news.url ? `<a href="${esc(news.url)}" target="${isExt ? '_blank' : '_self'}" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 font-semibold shrink-0">Baca Berita &rarr;</a>` : ''}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        } catch (e) {}
+    }, 5000);
 })();
 </script>
 @endpush

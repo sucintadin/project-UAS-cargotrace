@@ -111,12 +111,15 @@ class DashboardController extends Controller
         }
 
         $onTimePct = $totalShipments > 0 ? (int) round(($deliveredCount / $totalShipments) * 100) : 94;
+        $newsFeed = $this->realtimeService->getLiveNewsFeed(null);
 
         return view('welcome', [
             'search' => $search,
             'mode' => $mode,
             'shipments' => $shipments,
             'globeRoutes' => $globeRoutes,
+            'newsItems' => array_slice($newsFeed['items'], 0, 6),
+            'newsServerTime' => $newsFeed['server_time'],
             'stats' => [
                 'total_shipments' => $totalShipments,
                 'active_count' => $activeCount,
@@ -234,6 +237,16 @@ class DashboardController extends Controller
     public function realtimeNews(Request $request): JsonResponse
     {
         return response()->json($this->realtimeService->getLiveNewsFeed($request->user()));
+    }
+
+    public function realtimePublicNews(): JsonResponse
+    {
+        $feed = $this->realtimeService->getLiveNewsFeed(null);
+
+        return response()->json([
+            'server_time' => $feed['server_time'],
+            'items' => array_slice($feed['items'], 0, 6),
+        ]);
     }
 
     public function realtimeShipment(Shipment $shipment): JsonResponse

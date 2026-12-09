@@ -19,7 +19,12 @@ class ExampleTest extends TestCase
             ->assertSee('Pengiriman Laut')
             ->assertSee('landingGlobe3d')
             ->assertSee('Dari PT:')
-            ->assertSee('Jalur:');
+            ->assertSee('Jalur:')
+            ->assertSee('Berita Logistik');
+
+        $this->getJson('/realtime/public-news')
+            ->assertStatus(200)
+            ->assertJsonStructure(['server_time', 'items']);
 
         $this->get('/?mode=sea&q=SHP-')
             ->assertStatus(200)

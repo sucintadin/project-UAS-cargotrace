@@ -267,51 +267,68 @@ class RealtimeTelemetryService
         $now = now();
         $tick = $now->timestamp;
 
-        $externalHeadlines = Cache::remember('cargotrace.external_news_rss', 300, function (): array {
-            try {
-                $res = Http::timeout(4)->get('https://news.google.com/rss/search', [
-                    'q' => 'maritime shipping port logistics supply chain',
-                    'hl' => 'en-US',
-                    'gl' => 'US',
-                    'ceid' => 'US:en',
-                ]);
+        $externalHeadlines = Cache::remember('cargotrace.external_news_rss_v2', 300, function (): array {
+            $feeds = [
+                [
+                    'url' => 'https://news.google.com/rss/search',
+                    'params' => ['q' => 'pelabuhan logistik ekspor impor kapal kargo', 'hl' => 'id', 'gl' => 'ID', 'ceid' => 'ID:id'],
+                    'category' => 'BERITA LOGISTIK INDONESIA',
+                    'impact' => 'Jaringan Ekspor-Impor Nusantara',
+                    'limit' => 4,
+                ],
+                [
+                    'url' => 'https://news.google.com/rss/search',
+                    'params' => ['q' => 'maritime shipping port logistics supply chain', 'hl' => 'en-US', 'gl' => 'US', 'ceid' => 'US:en'],
+                    'category' => 'GLOBAL MARITIME WIRE',
+                    'impact' => 'Global Freight Network',
+                    'limit' => 4,
+                ],
+            ];
 
-                if ($res->successful() && str_contains($res->body(), '<item>')) {
-                    $xml = @simplexml_load_string($res->body(), 'SimpleXMLElement', LIBXML_NOCDATA);
-                    if ($xml && isset($xml->channel->item)) {
-                        $parsed = [];
-                        foreach ($xml->channel->item as $item) {
-                            $parsed[] = [
-                                'category' => 'GLOBAL MARITIME WIRE',
-                                'severity' => 'INFO',
-                                'time' => $item->pubDate ? date('H:i:s', strtotime((string) $item->pubDate)) : now()->format('H:i:s'),
-                                'title' => strip_tags((string) $item->title),
-                                'summary' => 'Pembaruan berita rantai pasok global secara real-time dari jaringan pelayaran internasional.',
-                                'impact' => 'Global Freight Network',
-                                'url' => (string) $item->link,
-                                'source' => 'Live RSS Wire',
-                            ];
-                            if (count($parsed) >= 6) {
-                                break;
+            $collected = [];
+            foreach ($feeds as $feed) {
+                try {
+                    $res = Http::timeout(4)->get($feed['url'], $feed['params']);
+                    if ($res->successful() && str_contains($res->body(), '<item>')) {
+                        $xml = @simplexml_load_string($res->body(), 'SimpleXMLElement', LIBXML_NOCDATA);
+                        if ($xml && isset($xml->channel->item)) {
+                            $taken = 0;
+                            foreach ($xml->channel->item as $item) {
+                                $rawTitle = strip_tags((string) $item->title);
+                                $sourceName = trim((string) ($item->source ?? '')) ?: 'Global News Wire';
+                                $pubTs = $item->pubDate ? strtotime((string) $item->pubDate) : false;
+
+                                $collected[] = [
+                                    'category' => $feed['category'],
+                                    'severity' => 'INFO',
+                                    'time' => $pubTs ? date('d M H:i', $pubTs) : now()->format('H:i:s'),
+                                    'title' => $rawTitle,
+                                    'summary' => "Liputan terkini dari {$sourceName} mengenai arus pengiriman kargo, pelabuhan, dan rantai pasok global.",
+                                    'impact' => $feed['impact'],
+                                    'url' => (string) $item->link,
+                                    'source' => $sourceName,
+                                ];
+                                $taken++;
+                                if ($taken >= $feed['limit']) {
+                                    break;
+                                }
                             }
                         }
-
-                        if (! empty($parsed)) {
-                            return $parsed;
-                        }
                     }
+                } catch (Throwable $e) {
+                    Log::info('Live RSS news feed unavailable, using internal telemetry wire.', ['error' => $e->getMessage()]);
                 }
-            } catch (Throwable $e) {
-                Log::info('Live RSS news feed unavailable, using internal telemetry wire.', ['error' => $e->getMessage()]);
             }
 
-            return [];
+            return $collected;
         });
+
+        $isPublic = $user === null;
 
         $exceptionBulletins = ShipmentException::query()
             ->with(['shipment.origin', 'shipment.destination'])
             ->latest('detected_at')
-            ->limit(4)
+            ->limit(3)
             ->get()
             ->map(fn (ShipmentException $ex): array => [
                 'category' => 'LIVE ANOMALY TELEMETRY',
@@ -320,14 +337,16 @@ class RealtimeTelemetryService
                 'title' => "{$ex->shipment->shipment_number}: {$ex->exception_type->label()} ({$ex->status->value})",
                 'summary' => $ex->description,
                 'impact' => ($ex->shipment->origin?->city ?? 'Origin').' -> '.($ex->shipment->destination?->city ?? 'Dest'),
-                'url' => route('shipments.show', $ex->shipment),
+                'url' => $isPublic
+                    ? route('public.portal', ['tracking_number' => $ex->shipment->shipment_number])
+                    : route('shipments.show', $ex->shipment),
                 'source' => 'CargoTrace Radar',
             ])->all();
 
         $trackingBulletins = TrackingEvent::query()
             ->with('shipment')
             ->latest('occurred_at')
-            ->limit(4)
+            ->limit(3)
             ->get()
             ->map(fn (TrackingEvent $ev): array => [
                 'category' => $ev->is_exception ? 'INCIDENT DISPATCH' : 'FLEET CHECKPOINT',
@@ -336,11 +355,23 @@ class RealtimeTelemetryService
                 'title' => "{$ev->shipment->shipment_number} • {$ev->event_type} di {$ev->location_name}",
                 'summary' => $ev->description,
                 'impact' => "Status: {$ev->status_after->value}",
-                'url' => route('shipments.show', $ev->shipment),
+                'url' => $isPublic
+                    ? route('public.portal', ['tracking_number' => $ev->shipment->shipment_number])
+                    : route('shipments.show', $ev->shipment),
                 'source' => 'Live AIS / GPS Stream',
             ])->all();
 
         $fallbackWire = [
+            [
+                'category' => 'BERITA LOGISTIK INDONESIA',
+                'severity' => 'INFO',
+                'time' => $now->format('H:i:s'),
+                'title' => 'Pelabuhan Tanjung Priok Perkuat Konektivitas Kontainer Ekspor Asia–Eropa',
+                'summary' => 'Optimalisasi layanan bongkar muat peti kemas mendukung kelancaran ekspor manufaktur dan komoditas nasional menuju pasar Eropa dan Amerika.',
+                'impact' => 'Koridor Indonesia -> Global',
+                'url' => route('public.portal'),
+                'source' => 'CargoTrace Maritime Desk',
+            ],
             [
                 'category' => 'MARITIME CORRIDOR',
                 'severity' => 'WARNING',
@@ -348,7 +379,7 @@ class RealtimeTelemetryService
                 'title' => 'Peningkatan Antrean Berth di Pelabuhan Rotterdam & Hamburg',
                 'summary' => 'Gelombang kedatangan kapal kontainer dari Asia Tenggara memicu penyesuaian jadwal sandar.',
                 'impact' => 'Rute Southeast Asia -> Europe',
-                'url' => route('intelligence.maritime'),
+                'url' => $isPublic ? route('public.portal') : route('intelligence.maritime'),
                 'source' => 'Port Advisory',
             ],
             [
@@ -358,12 +389,12 @@ class RealtimeTelemetryService
                 'title' => 'Pemantauan Cuaca Koridor Midwest & Selat Malaka Aktif',
                 'summary' => 'Sensor telemetri angin dan tinggi gelombang diperbarui setiap detik untuk konvoi darat dan laut.',
                 'impact' => 'Global Active Corridors',
-                'url' => route('fleet.tracking'),
+                'url' => $isPublic ? route('public.portal') : route('fleet.tracking'),
                 'source' => 'Open-Meteo Stream',
             ],
         ];
 
-        $merged = array_merge($exceptionBulletins, $externalHeadlines, $trackingBulletins, $fallbackWire);
+        $merged = array_merge($externalHeadlines, $exceptionBulletins, $trackingBulletins, $fallbackWire);
 
         $total = count($merged);
         if ($total > 1) {
