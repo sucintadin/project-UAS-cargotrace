@@ -37,7 +37,7 @@ class CargoTraceSeeder extends Seeder
 
         $admin = User::query()->create([
             'name' => 'Sucinta Adinda Al Fitri',
-            'email' => 'admin@cargotrace.io',
+            'email' => 'admin@cintrace.io',
             'password' => $password,
             'role' => UserRole::Admin,
             'company_name' => 'CargoTrace Command HQ',

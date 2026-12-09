@@ -44,7 +44,7 @@ class ExternalIntelligenceAndWebPagesTest extends TestCase
     {
         $this->seed();
 
-        $admin = User::query()->where('email', 'admin@cargotrace.io')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@cintrace.io')->firstOrFail();
         $customer = User::query()->where('email', 'customer@cargotrace.io')->firstOrFail();
 
         $this->actingAs($admin);
