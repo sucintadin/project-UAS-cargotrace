@@ -285,37 +285,38 @@
 
     {{-- Berita & Warta Logistik Terkini Section --}}
     <section id="berita-logistik" class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
-                <div class="flex items-center gap-2.5">
-                    <h2 class="text-lg sm:text-xl font-bold text-white">Berita &amp; Warta Logistik Dunia</h2>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <h2 class="text-lg sm:text-xl font-bold text-white">Berita Terkini Dalam &amp; Luar Negeri</h2>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                         LIVE FEED • <span id="publicNewsClock" class="font-mono">{{ $newsServerTime ?? now()->format('H:i:s') }}</span>
                     </span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-pink-300/15 border border-pink-300/30 text-[10px] font-bold text-pink-200">{{ count($newsItems ?? []) }} Berita Aktif</span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1">Kabar terkini pelabuhan Indonesia, pelayaran internasional, dan pemantauan rantai pasok real-time.</p>
+                <p class="text-xs text-slate-400 mt-1">Liputan terkini nasional (ANTARA, CNBC Indonesia) serta maritim &amp; ekonomi internasional (Splash247, BBC World/Business, NYTimes).</p>
             </div>
-            @auth
-                <a href="{{ route('intelligence.news') }}" class="text-xs font-semibold text-pink-200 hover:underline">Lihat Semua Warta &rarr;</a>
-            @else
-                <a href="{{ route('login') }}" class="text-xs font-semibold text-pink-200 hover:underline">Masuk untuk Radar Intelijen Lengkap &rarr;</a>
-            @endauth
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="filterPublicNews('all')" data-news-tab="all" class="news-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-[0_0_12px_rgba(14,165,233,0.35)]">Semua Berita</button>
+                <button type="button" onclick="filterPublicNews('dalam_negeri')" data-news-tab="dalam_negeri" class="news-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-pink-200 hover:bg-pink-300/15">Dalam Negeri (ID)</button>
+                <button type="button" onclick="filterPublicNews('luar_negeri')" data-news-tab="luar_negeri" class="news-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-cyan-200 hover:bg-cyan-500/15">Luar Negeri (Global)</button>
+            </div>
         </div>
 
         <div id="publicNewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             @foreach(($newsItems ?? []) as $news)
                 @php
                     $isExternal = str_starts_with((string) ($news['url'] ?? ''), 'http');
-                    $catStr = (string) ($news['category'] ?? '');
-                    $catColor = (str_contains($catStr, 'INDONESIA') || str_contains($catStr, 'ANTARA') || str_contains($catStr, 'CNBC'))
+                    $scope = $news['scope'] ?? 'luar_negeri';
+                    $isDom = $scope === 'dalam_negeri';
+                    $catColor = $isDom
                         ? 'text-pink-100 bg-pink-400/25 border-pink-300/40'
-                        : (str_contains($catStr, 'ANOMALY')
-                            ? 'text-amber-200 bg-amber-500/25 border-amber-400/40'
-                            : 'text-cyan-100 bg-cyan-500/25 border-cyan-400/40');
+                        : 'text-cyan-100 bg-cyan-500/25 border-cyan-400/40';
                     $thumb = $news['image'] ?? asset('images/news/port-terminal.jpg');
                 @endphp
-                <article class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between">
+                <article data-news-scope="{{ $scope }}" class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between">
                     <div>
                         <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
                             <img src="{{ $thumb }}"
@@ -491,6 +492,22 @@
 (function () {
     const fallbackNewsImg = @json(asset('images/news/port-terminal.jpg'));
     let lastPubNewsSig = '';
+    let activeNewsScope = 'all';
+
+    window.filterPublicNews = function (scope) {
+        activeNewsScope = scope;
+        document.querySelectorAll('.news-tab-btn').forEach(btn => {
+            const active = btn.dataset.newsTab === scope;
+            btn.className = active
+                ? 'news-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-white shadow-[0_0_12px_rgba(14,165,233,0.35)]'
+                : 'news-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-slate-200 hover:bg-white/10';
+        });
+        document.querySelectorAll('#publicNewsGrid [data-news-scope]').forEach(card => {
+            const show = scope === 'all' || card.dataset.newsScope === scope;
+            card.classList.toggle('hidden', !show);
+        });
+    };
+
     function esc(s) {
         return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
@@ -508,13 +525,14 @@
             lastPubNewsSig = sig;
             grid.innerHTML = data.items.map(news => {
                 const isExt = String(news.url || '').startsWith('http');
-                const cat = String(news.category || '');
-                const catColor = (cat.includes('INDONESIA') || cat.includes('ANTARA') || cat.includes('CNBC'))
+                const scope = news.scope || 'luar_negeri';
+                const catColor = scope === 'dalam_negeri'
                     ? 'text-pink-100 bg-pink-400/25 border-pink-300/40'
-                    : (cat.includes('ANOMALY') ? 'text-amber-200 bg-amber-500/25 border-amber-400/40' : 'text-cyan-100 bg-cyan-500/25 border-cyan-400/40');
+                    : 'text-cyan-100 bg-cyan-500/25 border-cyan-400/40';
+                const hiddenCls = (activeNewsScope !== 'all' && activeNewsScope !== scope) ? ' hidden' : '';
                 const imgSrc = news.image || fallbackNewsImg;
                 return `
-                    <article class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <article data-news-scope="${esc(scope)}" class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between${hiddenCls}">
                         <div>
                             <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
                                 <img src="${esc(imgSrc)}" onerror="this.onerror=null;this.src='${esc(fallbackNewsImg)}';" alt="${esc(news.title)}" loading="lazy" class="w-full h-full object-cover transition duration-300 hover:scale-105">

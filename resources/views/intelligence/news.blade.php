@@ -8,20 +8,25 @@
     <div class="cosmic-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex flex-wrap items-center gap-2.5">
-                <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-bold text-sky-300 uppercase">OPERATIONAL ADVISORIES</span>
+                <span class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-bold text-sky-300 uppercase">DALAM &amp; LUAR NEGERI</span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[11px] font-semibold text-emerald-300">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                    LIVE WIRE 1s • <span id="newsClock" class="font-mono">{{ $serverTime }}</span>
+                    LIVE WIRE • <span id="newsClock" class="font-mono">{{ $serverTime }}</span>
                 </span>
             </div>
-            <h2 class="text-xl font-bold text-white mt-2">Warta &amp; Buletin Rantai Pasok Global</h2>
-            <p class="text-xs text-slate-400 mt-1">Berita pelayaran internasional, pemantauan anomali, dan buletin koridor logistik diperbarui secara real-time setiap detik.</p>
+            <h2 class="text-xl font-bold text-white mt-2">Warta &amp; Berita Terkini Dalam dan Luar Negeri</h2>
+            <p class="text-xs text-slate-400 mt-1">Berita nasional (ANTARA, CNBC Indonesia), internasional (Splash247, BBC World/Business, NYTimes), dan telemetri armada diperbarui langsung.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="filterDashNews('all')" data-dash-news-tab="all" class="dash-news-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-white">Semua</button>
+            <button type="button" onclick="filterDashNews('dalam_negeri')" data-dash-news-tab="dalam_negeri" class="dash-news-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-pink-200">Dalam Negeri</button>
+            <button type="button" onclick="filterDashNews('luar_negeri')" data-dash-news-tab="luar_negeri" class="dash-news-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-cyan-200">Luar Negeri</button>
         </div>
     </div>
 
-    <div id="newsFeedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div id="newsFeedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         @foreach($bulletins as $item)
-            <div class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between {{ !empty($item['is_live_flash']) ? 'border-cyan-400/50' : '' }}">
+            <div data-dash-scope="{{ $item['scope'] ?? 'luar_negeri' }}" class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between {{ !empty($item['is_live_flash']) ? 'border-cyan-400/50' : '' }}">
                 <div>
                     <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
                         <img src="{{ $item['image'] ?? asset('images/news/port-terminal.jpg') }}"
@@ -59,6 +64,21 @@
 <script>
 const fallbackDashNewsImg = @json(asset('images/news/port-terminal.jpg'));
 let lastDashNewsSig = '';
+let activeDashScope = 'all';
+
+function filterDashNews(scope) {
+    activeDashScope = scope;
+    document.querySelectorAll('.dash-news-tab').forEach(btn => {
+        const active = btn.dataset.dashNewsTab === scope;
+        btn.className = active
+            ? 'dash-news-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-500 text-white'
+            : 'dash-news-tab px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 border border-white/15 text-slate-200';
+    });
+    document.querySelectorAll('#newsFeedGrid [data-dash-scope]').forEach(card => {
+        const show = scope === 'all' || card.dataset.dashScope === scope;
+        card.classList.toggle('hidden', !show);
+    });
+}
 function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
@@ -78,8 +98,11 @@ setInterval(async () => {
         lastDashNewsSig = sig;
 
         const grid = document.getElementById('newsFeedGrid');
-        grid.innerHTML = data.items.map(item => `
-            <div class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between ${item.is_live_flash ? 'border-cyan-400/50' : ''}">
+        grid.innerHTML = data.items.map(item => {
+            const sc = item.scope || 'luar_negeri';
+            const hideCls = (activeDashScope !== 'all' && activeDashScope !== sc) ? ' hidden' : '';
+            return `
+            <div data-dash-scope="${escapeHtml(sc)}" class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between ${item.is_live_flash ? 'border-cyan-400/50' : ''}${hideCls}">
                 <div>
                     <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
                         <img src="${escapeHtml(item.image || fallbackDashNewsImg)}" onerror="this.onerror=null;this.src='${escapeHtml(fallbackDashNewsImg)}';" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover">
@@ -102,7 +125,8 @@ setInterval(async () => {
                     </div>
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
     } catch (e) {
         // Silent retry
     } finally {

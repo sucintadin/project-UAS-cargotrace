@@ -118,7 +118,7 @@ class DashboardController extends Controller
             'mode' => $mode,
             'shipments' => $shipments,
             'globeRoutes' => $globeRoutes,
-            'newsItems' => array_slice($newsFeed['items'], 0, 6),
+            'newsItems' => array_slice($newsFeed['items'], 0, 18),
             'newsServerTime' => $newsFeed['server_time'],
             'stats' => [
                 'total_shipments' => $totalShipments,
@@ -245,7 +245,7 @@ class DashboardController extends Controller
 
         return response()->json([
             'server_time' => $feed['server_time'],
-            'items' => array_slice($feed['items'], 0, 6),
+            'items' => array_slice($feed['items'], 0, 18),
         ]);
     }
 

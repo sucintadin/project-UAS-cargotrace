@@ -20,14 +20,16 @@ class ExampleTest extends TestCase
             ->assertSee('landingGlobe3d')
             ->assertSee('Dari PT:')
             ->assertSee('Jalur:')
-            ->assertSee('Berita Logistik');
+            ->assertSee('Berita Logistik')
+            ->assertSee('Dalam Negeri')
+            ->assertSee('Luar Negeri');
 
         $this->getJson('/realtime/public-news')
             ->assertStatus(200)
             ->assertJsonStructure([
                 'server_time',
                 'items' => [
-                    '*' => ['category', 'title', 'summary', 'image'],
+                    '*' => ['scope', 'category', 'title', 'summary', 'image'],
                 ],
             ]);
 

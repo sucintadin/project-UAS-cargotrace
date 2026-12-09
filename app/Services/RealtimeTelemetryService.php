@@ -269,43 +269,84 @@ class RealtimeTelemetryService
 
         $fallbackImg = asset('images/news/port-terminal.jpg');
 
-        $externalHeadlines = Cache::remember('cargotrace.external_news_rss_v3', 180, function () use ($fallbackImg): array {
+        $externalHeadlines = Cache::remember('cargotrace.external_news_rss_v4', 180, function () use ($fallbackImg): array {
             $feeds = [
                 [
                     'url' => 'https://www.antaranews.com/rss/ekonomi-bisnis.xml',
                     'params' => [],
-                    'category' => 'BERITA TERKINI • ANTARA',
+                    'scope' => 'dalam_negeri',
+                    'scope_label' => 'DALAM NEGERI',
+                    'category' => 'DALAM NEGERI • ANTARA',
                     'impact' => 'Ekonomi & Pelabuhan Nasional',
                     'source_fallback' => 'ANTARA News',
-                    'limit' => 5,
+                    'limit' => 4,
                 ],
                 [
                     'url' => 'https://www.cnbcindonesia.com/news/rss',
                     'params' => [],
-                    'category' => 'BERITA TERKINI • CNBC ID',
+                    'scope' => 'dalam_negeri',
+                    'scope_label' => 'DALAM NEGERI',
+                    'category' => 'DALAM NEGERI • CNBC ID',
                     'impact' => 'Perdagangan & Logistik RI',
                     'source_fallback' => 'CNBC Indonesia',
                     'limit' => 4,
                 ],
                 [
-                    'url' => 'https://gcaptain.com/feed/',
+                    'url' => 'https://www.antaranews.com/rss/terkini.xml',
                     'params' => [],
-                    'category' => 'GLOBAL MARITIME WIRE',
-                    'impact' => 'Pelayaran Samudra Dunia',
-                    'source_fallback' => 'gCaptain Maritime',
+                    'scope' => 'dalam_negeri',
+                    'scope_label' => 'DALAM NEGERI',
+                    'category' => 'DALAM NEGERI • TERKINI',
+                    'impact' => 'Berita Nasional Indonesia',
+                    'source_fallback' => 'ANTARA Terkini',
                     'limit' => 3,
                 ],
                 [
-                    'url' => 'https://news.google.com/rss/search',
-                    'params' => ['q' => 'pelabuhan OR logistik OR ekspor OR pelayaran when:7d', 'hl' => 'id', 'gl' => 'ID', 'ceid' => 'ID:id'],
-                    'category' => 'BERITA LOGISTIK INDONESIA',
-                    'impact' => 'Jaringan Ekspor-Impor Nusantara',
-                    'source_fallback' => 'Google News ID',
+                    'url' => 'https://splash247.com/feed/',
+                    'params' => [],
+                    'scope' => 'luar_negeri',
+                    'scope_label' => 'LUAR NEGERI',
+                    'category' => 'LUAR NEGERI • MARITIM',
+                    'impact' => 'Global Maritime & Shipping',
+                    'source_fallback' => 'Splash247 Maritime',
+                    'limit' => 4,
+                ],
+                [
+                    'url' => 'https://feeds.bbci.co.uk/news/business/rss.xml',
+                    'params' => [],
+                    'scope' => 'luar_negeri',
+                    'scope_label' => 'LUAR NEGERI',
+                    'category' => 'LUAR NEGERI • BBC BUSINESS',
+                    'impact' => 'Global Trade & Industry',
+                    'source_fallback' => 'BBC News Business',
+                    'limit' => 4,
+                ],
+                [
+                    'url' => 'https://feeds.bbci.co.uk/news/world/rss.xml',
+                    'params' => [],
+                    'scope' => 'luar_negeri',
+                    'scope_label' => 'LUAR NEGERI',
+                    'category' => 'LUAR NEGERI • BBC WORLD',
+                    'impact' => 'International Affairs',
+                    'source_fallback' => 'BBC World News',
+                    'limit' => 3,
+                ],
+                [
+                    'url' => 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',
+                    'params' => [],
+                    'scope' => 'luar_negeri',
+                    'scope_label' => 'LUAR NEGERI',
+                    'category' => 'LUAR NEGERI • NYTIMES',
+                    'impact' => 'Global World Wire',
+                    'source_fallback' => 'The New York Times',
                     'limit' => 3,
                 ],
             ];
 
-            $collected = [];
+            $seenTitles = [];
+            $domestic = [];
+            $international = [];
+
             foreach ($feeds as $feed) {
                 try {
                     $res = Http::timeout(4)
@@ -318,6 +359,11 @@ class RealtimeTelemetryService
                             $taken = 0;
                             foreach ($xml->channel->item as $item) {
                                 $rawTitle = trim(html_entity_decode(strip_tags((string) $item->title), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                                if ($rawTitle === '' || isset($seenTitles[strtolower($rawTitle)])) {
+                                    continue;
+                                }
+                                $seenTitles[strtolower($rawTitle)] = true;
+
                                 $rawDesc = (string) ($item->description ?? '');
                                 $cleanSummary = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($rawDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                                 if (mb_strlen($cleanSummary) > 155) {
@@ -329,6 +375,9 @@ class RealtimeTelemetryService
                                 if (isset($media->content) && isset($media->content->attributes()->url)) {
                                     $imgUrl = (string) $media->content->attributes()->url;
                                 }
+                                if (! $imgUrl && isset($media->thumbnail) && isset($media->thumbnail->attributes()->url)) {
+                                    $imgUrl = (string) $media->thumbnail->attributes()->url;
+                                }
                                 if (! $imgUrl && isset($item->enclosure) && isset($item->enclosure->attributes()->url)) {
                                     $imgUrl = (string) $item->enclosure->attributes()->url;
                                 }
@@ -339,18 +388,27 @@ class RealtimeTelemetryService
                                 $sourceName = trim((string) ($item->source ?? '')) ?: $feed['source_fallback'];
                                 $pubTs = $item->pubDate ? (int) strtotime((string) $item->pubDate) : now()->timestamp;
 
-                                $collected[] = [
+                                $entry = [
+                                    'scope' => $feed['scope'],
+                                    'scope_label' => $feed['scope_label'],
                                     'category' => $feed['category'],
                                     'severity' => 'INFO',
                                     'time' => date('d M H:i', $pubTs),
                                     'published_ts' => $pubTs,
                                     'title' => $rawTitle,
-                                    'summary' => $cleanSummary !== '' ? $cleanSummary : "Liputan terkini dari {$sourceName} mengenai arus pengiriman kargo, pelabuhan, dan perdagangan.",
+                                    'summary' => $cleanSummary !== '' ? $cleanSummary : "Liputan terkini dari {$sourceName} mengenai berita terkini dan rantai pasok global.",
                                     'impact' => $feed['impact'],
                                     'url' => (string) $item->link,
                                     'image' => $imgUrl ?: $fallbackImg,
                                     'source' => $sourceName,
                                 ];
+
+                                if ($feed['scope'] === 'dalam_negeri') {
+                                    $domestic[] = $entry;
+                                } else {
+                                    $international[] = $entry;
+                                }
+
                                 $taken++;
                                 if ($taken >= $feed['limit']) {
                                     break;
@@ -363,7 +421,7 @@ class RealtimeTelemetryService
                 }
             }
 
-            usort($collected, static function (array $a, array $b): int {
+            $sorter = static function (array $a, array $b): int {
                 $hasImgA = ! str_contains((string) $a['image'], 'port-terminal.jpg') ? 1 : 0;
                 $hasImgB = ! str_contains((string) $b['image'], 'port-terminal.jpg') ? 1 : 0;
                 if ($hasImgA !== $hasImgB) {
@@ -371,9 +429,23 @@ class RealtimeTelemetryService
                 }
 
                 return ($b['published_ts'] ?? 0) <=> ($a['published_ts'] ?? 0);
-            });
+            };
 
-            return $collected;
+            usort($domestic, $sorter);
+            usort($international, $sorter);
+
+            $interleaved = [];
+            $maxLen = max(count($domestic), count($international));
+            for ($i = 0; $i < $maxLen; $i++) {
+                if (isset($domestic[$i])) {
+                    $interleaved[] = $domestic[$i];
+                }
+                if (isset($international[$i])) {
+                    $interleaved[] = $international[$i];
+                }
+            }
+
+            return $interleaved;
         });
 
         $isPublic = $user === null;
@@ -383,42 +455,56 @@ class RealtimeTelemetryService
             ->latest('detected_at')
             ->limit(3)
             ->get()
-            ->map(fn (ShipmentException $ex): array => [
-                'category' => 'LIVE ANOMALY TELEMETRY',
-                'severity' => $ex->severity->value,
-                'time' => $now->copy()->subSeconds(($ex->id * 7) % 45)->format('H:i:s'),
-                'title' => "{$ex->shipment->shipment_number}: {$ex->exception_type->label()} ({$ex->status->value})",
-                'summary' => $ex->description,
-                'impact' => ($ex->shipment->origin?->city ?? 'Origin').' -> '.($ex->shipment->destination?->city ?? 'Dest'),
-                'url' => $isPublic
-                    ? route('public.portal', ['tracking_number' => $ex->shipment->shipment_number])
-                    : route('shipments.show', $ex->shipment),
-                'image' => $fallbackImg,
-                'source' => 'CargoTrace Radar',
-            ])->all();
+            ->map(function (ShipmentException $ex) use ($now, $isPublic, $fallbackImg): array {
+                $isDom = str_contains(strtolower((string) ($ex->shipment->origin?->country ?? '')), 'indonesia');
+
+                return [
+                    'scope' => $isDom ? 'dalam_negeri' : 'luar_negeri',
+                    'scope_label' => $isDom ? 'DALAM NEGERI' : 'LUAR NEGERI',
+                    'category' => 'LIVE ANOMALY TELEMETRY',
+                    'severity' => $ex->severity->value,
+                    'time' => $now->copy()->subSeconds(($ex->id * 7) % 45)->format('H:i:s'),
+                    'title' => "{$ex->shipment->shipment_number}: {$ex->exception_type->label()} ({$ex->status->value})",
+                    'summary' => $ex->description,
+                    'impact' => ($ex->shipment->origin?->city ?? 'Origin').' -> '.($ex->shipment->destination?->city ?? 'Dest'),
+                    'url' => $isPublic
+                        ? route('public.portal', ['tracking_number' => $ex->shipment->shipment_number])
+                        : route('shipments.show', $ex->shipment),
+                    'image' => $fallbackImg,
+                    'source' => 'CargoTrace Radar',
+                ];
+            })->all();
 
         $trackingBulletins = TrackingEvent::query()
-            ->with('shipment')
+            ->with('shipment.origin')
             ->latest('occurred_at')
             ->limit(3)
             ->get()
-            ->map(fn (TrackingEvent $ev): array => [
-                'category' => $ev->is_exception ? 'INCIDENT DISPATCH' : 'FLEET CHECKPOINT',
-                'severity' => $ev->is_exception ? 'WARNING' : 'SUCCESS',
-                'time' => $now->copy()->subSeconds(($ev->id * 3) % 30)->format('H:i:s'),
-                'title' => "{$ev->shipment->shipment_number} • {$ev->event_type} di {$ev->location_name}",
-                'summary' => $ev->description,
-                'impact' => "Status: {$ev->status_after->value}",
-                'url' => $isPublic
-                    ? route('public.portal', ['tracking_number' => $ev->shipment->shipment_number])
-                    : route('shipments.show', $ev->shipment),
-                'image' => $fallbackImg,
-                'source' => 'Live AIS / GPS Stream',
-            ])->all();
+            ->map(function (TrackingEvent $ev) use ($now, $isPublic, $fallbackImg): array {
+                $isDom = str_contains(strtolower((string) ($ev->shipment->origin?->country ?? '')), 'indonesia');
+
+                return [
+                    'scope' => $isDom ? 'dalam_negeri' : 'luar_negeri',
+                    'scope_label' => $isDom ? 'DALAM NEGERI' : 'LUAR NEGERI',
+                    'category' => $ev->is_exception ? 'INCIDENT DISPATCH' : 'FLEET CHECKPOINT',
+                    'severity' => $ev->is_exception ? 'WARNING' : 'SUCCESS',
+                    'time' => $now->copy()->subSeconds(($ev->id * 3) % 30)->format('H:i:s'),
+                    'title' => "{$ev->shipment->shipment_number} • {$ev->event_type} di {$ev->location_name}",
+                    'summary' => $ev->description,
+                    'impact' => "Status: {$ev->status_after->value}",
+                    'url' => $isPublic
+                        ? route('public.portal', ['tracking_number' => $ev->shipment->shipment_number])
+                        : route('shipments.show', $ev->shipment),
+                    'image' => $fallbackImg,
+                    'source' => 'Live AIS / GPS Stream',
+                ];
+            })->all();
 
         $fallbackWire = [
             [
-                'category' => 'BERITA LOGISTIK INDONESIA',
+                'scope' => 'dalam_negeri',
+                'scope_label' => 'DALAM NEGERI',
+                'category' => 'DALAM NEGERI • MARITIM RI',
                 'severity' => 'INFO',
                 'time' => $now->format('H:i:s'),
                 'title' => 'Pelabuhan Tanjung Priok Perkuat Konektivitas Kontainer Ekspor Asia–Eropa',
@@ -429,22 +515,26 @@ class RealtimeTelemetryService
                 'source' => 'CargoTrace Maritime Desk',
             ],
             [
-                'category' => 'MARITIME CORRIDOR',
+                'scope' => 'luar_negeri',
+                'scope_label' => 'LUAR NEGERI',
+                'category' => 'LUAR NEGERI • EUROPE PORT',
                 'severity' => 'WARNING',
                 'time' => $now->format('H:i:s'),
                 'title' => 'Peningkatan Antrean Berth di Pelabuhan Rotterdam & Hamburg',
-                'summary' => 'Gelombang kedatangan kapal kontainer dari Asia Tenggara memicu penyesuaian jadwal sandar.',
+                'summary' => 'Gelombang kedatangan kapal kontainer dari Asia Tenggara memicu penyesuaian jadwal sandar di Eropa Barat.',
                 'impact' => 'Rute Southeast Asia -> Europe',
                 'url' => $isPublic ? route('public.portal') : route('intelligence.maritime'),
                 'image' => $fallbackImg,
-                'source' => 'Port Advisory',
+                'source' => 'Port Advisory Europe',
             ],
             [
-                'category' => 'WEATHER ADVISORY',
+                'scope' => 'luar_negeri',
+                'scope_label' => 'LUAR NEGERI',
+                'category' => 'LUAR NEGERI • WEATHER WIRE',
                 'severity' => 'HIGH',
                 'time' => $now->copy()->subSeconds(12)->format('H:i:s'),
-                'title' => 'Pemantauan Cuaca Koridor Midwest & Selat Malaka Aktif',
-                'summary' => 'Sensor telemetri angin dan tinggi gelombang diperbarui setiap detik untuk konvoi darat dan laut.',
+                'title' => 'Pemantauan Cuaca Koridor Amerika & Selat Malaka Aktif',
+                'summary' => 'Sensor telemetri angin dan tinggi gelombang diperbarui setiap detik untuk konvoi darat dan laut internasional.',
                 'impact' => 'Global Active Corridors',
                 'url' => $isPublic ? route('public.portal') : route('fleet.tracking'),
                 'image' => $fallbackImg,
@@ -471,7 +561,7 @@ class RealtimeTelemetryService
         return [
             'server_time' => $now->format('H:i:s'),
             'timestamp' => $tick,
-            'items' => array_slice($merged, 0, 10),
+            'items' => array_slice($merged, 0, 20),
         ];
     }
 
