@@ -21,16 +21,26 @@
 
     <div id="newsFeedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
         @foreach($bulletins as $item)
-            <div class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between {{ !empty($item['is_live_flash']) ? 'border-cyan-400/50' : '' }}">
+            <div class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between {{ !empty($item['is_live_flash']) ? 'border-cyan-400/50' : '' }}">
                 <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold tracking-wider text-cyan-400 uppercase">{{ $item['category'] }}</span>
-                        <span class="font-mono text-[11px] text-emerald-300">{{ $item['time'] }}</span>
+                    <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
+                        <img src="{{ $item['image'] ?? asset('images/news/port-terminal.jpg') }}"
+                             onerror="this.onerror=null;this.src='{{ asset('images/news/port-terminal.jpg') }}';"
+                             alt="{{ $item['title'] }}"
+                             loading="lazy"
+                             class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#09071a] via-[#09071a]/25 to-transparent"></div>
+                        <div class="absolute bottom-2.5 left-4 right-4 flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold tracking-wider text-cyan-300 uppercase">{{ $item['category'] }}</span>
+                            <span class="font-mono text-[11px] text-emerald-300 bg-black/55 px-2 py-0.5 rounded">{{ $item['time'] }}</span>
+                        </div>
                     </div>
-                    <h3 class="text-base font-bold text-white mt-2">{{ $item['title'] }}</h3>
-                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">{{ $item['summary'] }}</p>
+                    <div class="p-5 pb-3">
+                        <h3 class="text-base font-bold text-white">{{ $item['title'] }}</h3>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">{{ $item['summary'] }}</p>
+                    </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs gap-2">
+                <div class="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs gap-2">
                     <span class="text-slate-400 truncate">Dampak: <strong class="text-slate-200">{{ $item['impact'] }}</strong></span>
                     <div class="flex items-center gap-2 shrink-0">
                         <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-purple-300">{{ $item['severity'] }}</span>
@@ -47,6 +57,8 @@
 
 @push('scripts')
 <script>
+const fallbackDashNewsImg = @json(asset('images/news/port-terminal.jpg'));
+let lastDashNewsSig = '';
 function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 }
@@ -61,18 +73,28 @@ setInterval(async () => {
         const data = await res.json();
         document.getElementById('newsClock').textContent = data.server_time;
 
+        const sig = (data.items || []).map(x => x.title).join('|');
+        if (sig === lastDashNewsSig) return;
+        lastDashNewsSig = sig;
+
         const grid = document.getElementById('newsFeedGrid');
         grid.innerHTML = data.items.map(item => `
-            <div class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between ${item.is_live_flash ? 'border-cyan-400/50' : ''}">
+            <div class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between ${item.is_live_flash ? 'border-cyan-400/50' : ''}">
                 <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-bold tracking-wider text-cyan-400 uppercase">${escapeHtml(item.category)}</span>
-                        <span class="font-mono text-[11px] text-emerald-300">${escapeHtml(item.time)}</span>
+                    <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
+                        <img src="${escapeHtml(item.image || fallbackDashNewsImg)}" onerror="this.onerror=null;this.src='${escapeHtml(fallbackDashNewsImg)}';" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#09071a] via-[#09071a]/25 to-transparent"></div>
+                        <div class="absolute bottom-2.5 left-4 right-4 flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold tracking-wider text-cyan-300 uppercase">${escapeHtml(item.category)}</span>
+                            <span class="font-mono text-[11px] text-emerald-300 bg-black/55 px-2 py-0.5 rounded">${escapeHtml(item.time)}</span>
+                        </div>
                     </div>
-                    <h3 class="text-base font-bold text-white mt-2">${escapeHtml(item.title)}</h3>
-                    <p class="text-xs text-slate-300 mt-2 leading-relaxed">${escapeHtml(item.summary)}</p>
+                    <div class="p-5 pb-3">
+                        <h3 class="text-base font-bold text-white">${escapeHtml(item.title)}</h3>
+                        <p class="text-xs text-slate-300 mt-2 leading-relaxed">${escapeHtml(item.summary)}</p>
+                    </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs gap-2">
+                <div class="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs gap-2">
                     <span class="text-slate-400 truncate">Dampak: <strong class="text-slate-200">${escapeHtml(item.impact)}</strong></span>
                     <div class="flex items-center gap-2 shrink-0">
                         <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-purple-300">${escapeHtml(item.severity)}</span>
@@ -86,6 +108,6 @@ setInterval(async () => {
     } finally {
         newsInFlight = false;
     }
-}, 1000);
+}, 2000);
 </script>
 @endpush

@@ -307,24 +307,36 @@
             @foreach(($newsItems ?? []) as $news)
                 @php
                     $isExternal = str_starts_with((string) ($news['url'] ?? ''), 'http');
-                    $catColor = str_contains((string) ($news['category'] ?? ''), 'INDONESIA')
-                        ? 'text-pink-200 bg-pink-300/10 border-pink-300/30'
-                        : (str_contains((string) ($news['category'] ?? ''), 'ANOMALY')
-                            ? 'text-amber-300 bg-amber-500/10 border-amber-400/30'
-                            : 'text-cyan-300 bg-cyan-500/10 border-cyan-400/30');
+                    $catStr = (string) ($news['category'] ?? '');
+                    $catColor = (str_contains($catStr, 'INDONESIA') || str_contains($catStr, 'ANTARA') || str_contains($catStr, 'CNBC'))
+                        ? 'text-pink-100 bg-pink-400/25 border-pink-300/40'
+                        : (str_contains($catStr, 'ANOMALY')
+                            ? 'text-amber-200 bg-amber-500/25 border-amber-400/40'
+                            : 'text-cyan-100 bg-cyan-500/25 border-cyan-400/40');
+                    $thumb = $news['image'] ?? asset('images/news/port-terminal.jpg');
                 @endphp
-                <article class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
-                    <div class="space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold tracking-wider uppercase {{ $catColor }}">
-                                {{ $news['category'] ?? 'MARITIME WIRE' }}
-                            </span>
-                            <span class="font-mono text-[11px] text-slate-400">{{ $news['time'] ?? '' }}</span>
+                <article class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
+                            <img src="{{ $thumb }}"
+                                 onerror="this.onerror=null;this.src='{{ asset('images/news/port-terminal.jpg') }}';"
+                                 alt="{{ $news['title'] ?? 'Berita CargoTrace' }}"
+                                 loading="lazy"
+                                 class="w-full h-full object-cover transition duration-300 hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#09071a] via-[#09071a]/20 to-transparent"></div>
+                            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full border backdrop-blur-md text-[10px] font-bold tracking-wider uppercase {{ $catColor }}">
+                                    {{ $news['category'] ?? 'MARITIME WIRE' }}
+                                </span>
+                                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/55 text-slate-200">{{ $news['time'] ?? '' }}</span>
+                            </div>
                         </div>
-                        <h3 class="text-sm font-bold text-white leading-snug line-clamp-2">{{ $news['title'] ?? '' }}</h3>
-                        <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">{{ $news['summary'] ?? '' }}</p>
+                        <div class="p-5 pb-3 space-y-2">
+                            <h3 class="text-sm font-bold text-white leading-snug line-clamp-2">{{ $news['title'] ?? '' }}</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">{{ $news['summary'] ?? '' }}</p>
+                        </div>
                     </div>
-                    <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                    <div class="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
                         <span class="text-slate-400 truncate">Sumber: <strong class="text-slate-200">{{ $news['source'] ?? 'CargoTrace' }}</strong></span>
                         @if(!empty($news['url']))
                             <a href="{{ $news['url'] }}" target="{{ $isExternal ? '_blank' : '_self' }}" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 font-semibold shrink-0">
@@ -477,6 +489,8 @@
 })();
 
 (function () {
+    const fallbackNewsImg = @json(asset('images/news/port-terminal.jpg'));
+    let lastPubNewsSig = '';
     function esc(s) {
         return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
@@ -489,23 +503,33 @@
             if (clk) clk.textContent = data.server_time;
             const grid = document.getElementById('publicNewsGrid');
             if (!grid || !Array.isArray(data.items) || !data.items.length) return;
+            const sig = data.items.map(n => n.title).join('|');
+            if (sig === lastPubNewsSig) return;
+            lastPubNewsSig = sig;
             grid.innerHTML = data.items.map(news => {
                 const isExt = String(news.url || '').startsWith('http');
                 const cat = String(news.category || '');
-                const catColor = cat.includes('INDONESIA')
-                    ? 'text-pink-200 bg-pink-300/10 border-pink-300/30'
-                    : (cat.includes('ANOMALY') ? 'text-amber-300 bg-amber-500/10 border-amber-400/30' : 'text-cyan-300 bg-cyan-500/10 border-cyan-400/30');
+                const catColor = (cat.includes('INDONESIA') || cat.includes('ANTARA') || cat.includes('CNBC'))
+                    ? 'text-pink-100 bg-pink-400/25 border-pink-300/40'
+                    : (cat.includes('ANOMALY') ? 'text-amber-200 bg-amber-500/25 border-amber-400/40' : 'text-cyan-100 bg-cyan-500/25 border-cyan-400/40');
+                const imgSrc = news.image || fallbackNewsImg;
                 return `
-                    <article class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between gap-4">
-                        <div class="space-y-2.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-bold tracking-wider uppercase ${catColor}">${esc(news.category)}</span>
-                                <span class="font-mono text-[11px] text-slate-400">${esc(news.time)}</span>
+                    <article class="cosmic-card cosmic-card-hover rounded-2xl overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
+                                <img src="${esc(imgSrc)}" onerror="this.onerror=null;this.src='${esc(fallbackNewsImg)}';" alt="${esc(news.title)}" loading="lazy" class="w-full h-full object-cover transition duration-300 hover:scale-105">
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#09071a] via-[#09071a]/20 to-transparent"></div>
+                                <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-full border backdrop-blur-md text-[10px] font-bold tracking-wider uppercase ${catColor}">${esc(news.category)}</span>
+                                    <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-black/55 text-slate-200">${esc(news.time)}</span>
+                                </div>
                             </div>
-                            <h3 class="text-sm font-bold text-white leading-snug line-clamp-2">${esc(news.title)}</h3>
-                            <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">${esc(news.summary)}</p>
+                            <div class="p-5 pb-3 space-y-2">
+                                <h3 class="text-sm font-bold text-white leading-snug line-clamp-2">${esc(news.title)}</h3>
+                                <p class="text-xs text-slate-300 leading-relaxed line-clamp-3">${esc(news.summary)}</p>
+                            </div>
                         </div>
-                        <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                        <div class="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
                             <span class="text-slate-400 truncate">Sumber: <strong class="text-slate-200">${esc(news.source || 'CargoTrace')}</strong></span>
                             ${news.url ? `<a href="${esc(news.url)}" target="${isExt ? '_blank' : '_self'}" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 font-semibold shrink-0">Baca Berita &rarr;</a>` : ''}
                         </div>

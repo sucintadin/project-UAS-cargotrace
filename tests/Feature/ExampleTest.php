@@ -24,7 +24,12 @@ class ExampleTest extends TestCase
 
         $this->getJson('/realtime/public-news')
             ->assertStatus(200)
-            ->assertJsonStructure(['server_time', 'items']);
+            ->assertJsonStructure([
+                'server_time',
+                'items' => [
+                    '*' => ['category', 'title', 'summary', 'image'],
+                ],
+            ]);
 
         $this->get('/?mode=sea&q=SHP-')
             ->assertStatus(200)

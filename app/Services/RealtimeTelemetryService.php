@@ -267,45 +267,88 @@ class RealtimeTelemetryService
         $now = now();
         $tick = $now->timestamp;
 
-        $externalHeadlines = Cache::remember('cargotrace.external_news_rss_v2', 300, function (): array {
+        $fallbackImg = asset('images/news/port-terminal.jpg');
+
+        $externalHeadlines = Cache::remember('cargotrace.external_news_rss_v3', 180, function () use ($fallbackImg): array {
             $feeds = [
                 [
-                    'url' => 'https://news.google.com/rss/search',
-                    'params' => ['q' => 'pelabuhan logistik ekspor impor kapal kargo', 'hl' => 'id', 'gl' => 'ID', 'ceid' => 'ID:id'],
-                    'category' => 'BERITA LOGISTIK INDONESIA',
-                    'impact' => 'Jaringan Ekspor-Impor Nusantara',
+                    'url' => 'https://www.antaranews.com/rss/ekonomi-bisnis.xml',
+                    'params' => [],
+                    'category' => 'BERITA TERKINI • ANTARA',
+                    'impact' => 'Ekonomi & Pelabuhan Nasional',
+                    'source_fallback' => 'ANTARA News',
+                    'limit' => 5,
+                ],
+                [
+                    'url' => 'https://www.cnbcindonesia.com/news/rss',
+                    'params' => [],
+                    'category' => 'BERITA TERKINI • CNBC ID',
+                    'impact' => 'Perdagangan & Logistik RI',
+                    'source_fallback' => 'CNBC Indonesia',
                     'limit' => 4,
                 ],
                 [
-                    'url' => 'https://news.google.com/rss/search',
-                    'params' => ['q' => 'maritime shipping port logistics supply chain', 'hl' => 'en-US', 'gl' => 'US', 'ceid' => 'US:en'],
+                    'url' => 'https://gcaptain.com/feed/',
+                    'params' => [],
                     'category' => 'GLOBAL MARITIME WIRE',
-                    'impact' => 'Global Freight Network',
-                    'limit' => 4,
+                    'impact' => 'Pelayaran Samudra Dunia',
+                    'source_fallback' => 'gCaptain Maritime',
+                    'limit' => 3,
+                ],
+                [
+                    'url' => 'https://news.google.com/rss/search',
+                    'params' => ['q' => 'pelabuhan OR logistik OR ekspor OR pelayaran when:7d', 'hl' => 'id', 'gl' => 'ID', 'ceid' => 'ID:id'],
+                    'category' => 'BERITA LOGISTIK INDONESIA',
+                    'impact' => 'Jaringan Ekspor-Impor Nusantara',
+                    'source_fallback' => 'Google News ID',
+                    'limit' => 3,
                 ],
             ];
 
             $collected = [];
             foreach ($feeds as $feed) {
                 try {
-                    $res = Http::timeout(4)->get($feed['url'], $feed['params']);
+                    $res = Http::timeout(4)
+                        ->withHeaders(['User-Agent' => 'CargoTraceSpaceVisibility/1.0'])
+                        ->get($feed['url'], $feed['params']);
+
                     if ($res->successful() && str_contains($res->body(), '<item>')) {
                         $xml = @simplexml_load_string($res->body(), 'SimpleXMLElement', LIBXML_NOCDATA);
                         if ($xml && isset($xml->channel->item)) {
                             $taken = 0;
                             foreach ($xml->channel->item as $item) {
-                                $rawTitle = strip_tags((string) $item->title);
-                                $sourceName = trim((string) ($item->source ?? '')) ?: 'Global News Wire';
-                                $pubTs = $item->pubDate ? strtotime((string) $item->pubDate) : false;
+                                $rawTitle = trim(html_entity_decode(strip_tags((string) $item->title), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                                $rawDesc = (string) ($item->description ?? '');
+                                $cleanSummary = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($rawDesc), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                                if (mb_strlen($cleanSummary) > 155) {
+                                    $cleanSummary = mb_substr($cleanSummary, 0, 152).'...';
+                                }
+
+                                $imgUrl = null;
+                                $media = $item->children('http://search.yahoo.com/mrss/');
+                                if (isset($media->content) && isset($media->content->attributes()->url)) {
+                                    $imgUrl = (string) $media->content->attributes()->url;
+                                }
+                                if (! $imgUrl && isset($item->enclosure) && isset($item->enclosure->attributes()->url)) {
+                                    $imgUrl = (string) $item->enclosure->attributes()->url;
+                                }
+                                if (! $imgUrl && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawDesc, $m)) {
+                                    $imgUrl = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                }
+
+                                $sourceName = trim((string) ($item->source ?? '')) ?: $feed['source_fallback'];
+                                $pubTs = $item->pubDate ? (int) strtotime((string) $item->pubDate) : now()->timestamp;
 
                                 $collected[] = [
                                     'category' => $feed['category'],
                                     'severity' => 'INFO',
-                                    'time' => $pubTs ? date('d M H:i', $pubTs) : now()->format('H:i:s'),
+                                    'time' => date('d M H:i', $pubTs),
+                                    'published_ts' => $pubTs,
                                     'title' => $rawTitle,
-                                    'summary' => "Liputan terkini dari {$sourceName} mengenai arus pengiriman kargo, pelabuhan, dan rantai pasok global.",
+                                    'summary' => $cleanSummary !== '' ? $cleanSummary : "Liputan terkini dari {$sourceName} mengenai arus pengiriman kargo, pelabuhan, dan perdagangan.",
                                     'impact' => $feed['impact'],
                                     'url' => (string) $item->link,
+                                    'image' => $imgUrl ?: $fallbackImg,
                                     'source' => $sourceName,
                                 ];
                                 $taken++;
@@ -319,6 +362,16 @@ class RealtimeTelemetryService
                     Log::info('Live RSS news feed unavailable, using internal telemetry wire.', ['error' => $e->getMessage()]);
                 }
             }
+
+            usort($collected, static function (array $a, array $b): int {
+                $hasImgA = ! str_contains((string) $a['image'], 'port-terminal.jpg') ? 1 : 0;
+                $hasImgB = ! str_contains((string) $b['image'], 'port-terminal.jpg') ? 1 : 0;
+                if ($hasImgA !== $hasImgB) {
+                    return $hasImgB <=> $hasImgA;
+                }
+
+                return ($b['published_ts'] ?? 0) <=> ($a['published_ts'] ?? 0);
+            });
 
             return $collected;
         });
@@ -340,6 +393,7 @@ class RealtimeTelemetryService
                 'url' => $isPublic
                     ? route('public.portal', ['tracking_number' => $ex->shipment->shipment_number])
                     : route('shipments.show', $ex->shipment),
+                'image' => $fallbackImg,
                 'source' => 'CargoTrace Radar',
             ])->all();
 
@@ -358,6 +412,7 @@ class RealtimeTelemetryService
                 'url' => $isPublic
                     ? route('public.portal', ['tracking_number' => $ev->shipment->shipment_number])
                     : route('shipments.show', $ev->shipment),
+                'image' => $fallbackImg,
                 'source' => 'Live AIS / GPS Stream',
             ])->all();
 
@@ -370,6 +425,7 @@ class RealtimeTelemetryService
                 'summary' => 'Optimalisasi layanan bongkar muat peti kemas mendukung kelancaran ekspor manufaktur dan komoditas nasional menuju pasar Eropa dan Amerika.',
                 'impact' => 'Koridor Indonesia -> Global',
                 'url' => route('public.portal'),
+                'image' => $fallbackImg,
                 'source' => 'CargoTrace Maritime Desk',
             ],
             [
@@ -380,6 +436,7 @@ class RealtimeTelemetryService
                 'summary' => 'Gelombang kedatangan kapal kontainer dari Asia Tenggara memicu penyesuaian jadwal sandar.',
                 'impact' => 'Rute Southeast Asia -> Europe',
                 'url' => $isPublic ? route('public.portal') : route('intelligence.maritime'),
+                'image' => $fallbackImg,
                 'source' => 'Port Advisory',
             ],
             [
@@ -390,6 +447,7 @@ class RealtimeTelemetryService
                 'summary' => 'Sensor telemetri angin dan tinggi gelombang diperbarui setiap detik untuk konvoi darat dan laut.',
                 'impact' => 'Global Active Corridors',
                 'url' => $isPublic ? route('public.portal') : route('fleet.tracking'),
+                'image' => $fallbackImg,
                 'source' => 'Open-Meteo Stream',
             ],
         ];
