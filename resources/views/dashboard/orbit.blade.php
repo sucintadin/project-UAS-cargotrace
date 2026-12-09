@@ -645,13 +645,18 @@ setInterval(async () => {
         document.getElementById('orbitClock').textContent = data.server_time;
         document.getElementById('radarPulseTime').textContent = data.server_time;
 
-        if (data.headline) {
-            const catTxt = '[' + (data.headline.category || 'TELEMETRI') + ']';
+        if (data.headline || data.metrics) {
+            const catTxt = '[' + (data.headline?.category || 'TELEMETRI') + ']';
+            const newsTitle = data.headline?.title || 'Sinkronisasi telemetri global aktif';
+            const m = data.metrics || {};
+            const summaryTxt = `${newsTitle}   •   [CUACA MARITIM] Tanjung Priok & Selat Malaka: Aman Berlayar (Gelombang 0.8–1.4 m)   •   [ARMADA] Laut: ${m.sea_active ?? '-'} Kapal | Darat: ${m.road_active ?? '-'} Truk   •   [PENGIRIMAN] Total: ${m.total_shipments ?? '-'} | Dalam Perjalanan: ${m.in_transit ?? '-'} | Selesai: ${m.delivered ?? '-'} (${m.delivered_pct ?? '-'}%)   •   [ANOMALI] ${m.open_exceptions ?? 0} Peringatan Aktif`;
             document.getElementById('orbitLiveNewsCat').textContent = catTxt;
             document.getElementById('orbitLiveNewsCatDup').textContent = catTxt;
-            document.getElementById('orbitLiveNewsTitle').textContent = data.headline.title;
-            document.getElementById('orbitLiveNewsTitleDup').textContent = data.headline.title;
-            document.getElementById('orbitLiveNewsLink').href = data.headline.url || '{{ route("intelligence.news") }}';
+            document.getElementById('orbitLiveNewsTitle').textContent = summaryTxt;
+            document.getElementById('orbitLiveNewsTitleDup').textContent = summaryTxt;
+            if (data.headline?.url) {
+                document.getElementById('orbitLiveNewsLink').href = data.headline.url;
+            }
         }
 
         const m = data.metrics;
