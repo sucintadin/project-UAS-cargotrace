@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Konfigurasi SLA — CargoTrace')
+@section('title', 'Konfigurasi SLA — CINTRACE')
 @section('page_title', 'Konfigurasi SLA & Threshold')
 
 @section('content')

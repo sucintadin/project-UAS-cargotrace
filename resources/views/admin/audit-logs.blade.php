@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Log Audit — CargoTrace')
+@section('title', 'Log Audit — CINTRACE')
 @section('page_title', 'Log Audit Sistem')
 
 @section('content')

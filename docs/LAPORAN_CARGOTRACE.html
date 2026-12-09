@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Laporan Project UAS Pemrograman Web — CargoTrace</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm 20mm 18mm 20mm;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'Plus Jakarta Sans', Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.58;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+        .cover-page {
+            page-break-after: always;
+            min-height: 255mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 26mm 18mm;
+            background: linear-gradient(180deg, #faf5ff 0%, #ffffff 35%, #fdf2f8 100%);
+        }
+        .cover-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f5a9cc, #a78bfa, #38bdf8);
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 9.5pt;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .cover-title {
+            font-size: 22pt;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 8px 0 6px 0;
+            line-height: 1.25;
+        }
+        .cover-subtitle {
+            font-size: 13.5pt;
+            font-weight: 700;
+            color: #6d28d9;
+            margin: 0 0 20px 0;
+        }
+        .photo-frame {
+            width: 42mm;
+            height: 54mm;
+            margin: 12px auto 18px auto;
+            border: 2px dashed #9333ea;
+            border-radius: 10px;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: #64748b;
+            font-size: 9pt;
+            padding: 6px;
+        }
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .cover-meta {
+            margin: 12px auto;
+            width: 100%;
+            max-width: 145mm;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 10.5pt;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .cover-meta td {
+            padding: 7px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .cover-meta td.label {
+            width: 42mm;
+            font-weight: 700;
+            color: #334155;
+        }
+        .hosting-box {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #f5f3ff;
+            border: 1px solid #c4b5fd;
+            font-size: 10pt;
+            text-align: center;
+        }
+        .hosting-box a {
+            color: #4f46e5;
+            font-weight: 700;
+            text-decoration: none;
+            word-break: break-all;
+        }
+        .cover-footer {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #334155;
+            margin-top: 18px;
+        }
+        h1.chapter {
+            font-size: 15pt;
+            color: #4c1d95;
+            border-bottom: 2px solid #c084fc;
+            padding-bottom: 4px;
+            margin-top: 18px;
+            margin-bottom: 10px;
+            page-break-after: avoid;
+        }
+        h2.section {
+            font-size: 12pt;
+            color: #0f172a;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            page-break-after: avoid;
+        }
+        p {
+            margin: 0 0 9px 0;
+            text-align: justify;
+        }
+        ul, ol {
+            margin: 0 0 10px 0;
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 4px;
+        }
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 14px 0;
+            font-size: 9.5pt;
+        }
+        table.data-table th,
+        table.data-table td {
+            border: 1px solid #cbd5e1;
+            padding: 7px 9px;
+            text-align: left;
+            vertical-align: top;
+        }
+        table.data-table tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        table.data-table th {
+            background: #f3e8ff;
+            color: #3b0764;
+            font-weight: 700;
+        }
+        table.data-table tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+        .figure {
+            margin: 12px 0 14px 0;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+        .figure img {
+            width: 100%;
+            max-width: 162mm;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+        .figure-caption {
+            font-size: 9pt;
+            color: #475569;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        code {
+            font-family: 'Consolas', 'JetBrains Mono', monospace;
+            font-size: 9.2pt;
+            background: #f1f5f9;
+            padding: 1px 4px;
+            border-radius: 4px;
+            color: #0f172a;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= HALAMAN COVER ================= -->
+    <div class="cover-page">
+        <div>
+            <div class="cover-badge">Laporan Proyek Akhir Pemrograman Web 2</div>
+            <h1 class="cover-title">PENGEMBANGAN APLIKASI WEB<br>VISIBILITAS &amp; PELACAKAN KARGO GLOBAL</h1>
+            <p class="cover-subtitle">CargoTrace — Space Visibility &amp; Global Logistics Platform</p>
+        </div>
+
+        <div>
+            <div class="photo-frame">
+                <!-- Ganti teks di bawah dengan <img src="report_assets/foto_mahasiswa.jpg" alt="Foto Mahasiswa"> -->
+                <span>[Attach Foto Mahasiswa 3x4 / 4x6 di Sini]</span>
+            </div>
+
+            <table class="cover-meta">
+                <tr>
+                    <td class="label">Nama Mahasiswa</td>
+                    <td>: [ISI NAMA LENGKAP ANDA]</td>
+                </tr>
+                <tr>
+                    <td class="label">NIM</td>
+                    <td>: [ISI NIM ANDA]</td>
+                </tr>
+                <tr>
+                    <td class="label">Kelas</td>
+                    <td>: [ISI KELAS ANDA]</td>
+                </tr>
+                <tr>
+                    <td class="label">Mata Kuliah</td>
+                    <td>: Pemrograman Web 2 (Proyek UAS)</td>
+                </tr>
+                <tr>
+                    <td class="label">Dosen Pengampu</td>
+                    <td>: [ISI NAMA DOSEN PENGAMPU]</td>
+                </tr>
+                <tr>
+                    <td class="label">Program Studi</td>
+                    <td>: [ISI PROGRAM STUDI &amp; KAMPUS]</td>
+                </tr>
+            </table>
+
+            <div class="hosting-box">
+                <div><strong>Link Hosting Aplikasi Live (Railway Production):</strong></div>
+                <div><a href="https://web-production-7d57b042.up.railway.app">https://web-production-7d57b042.up.railway.app</a></div>
+                <div style="margin-top:4px; font-size:9pt; color:#475569;">
+                    Repository GitHub: https://github.com/sucintadin/project-UAS-cargotrace
+                </div>
+            </div>
+        </div>
+
+        <div class="cover-footer">
+            TAHUN AKADEMIK 2026
+        </div>
+    </div>
+
+    <!-- ================= BAB I ================= -->
+    <h1 class="chapter">BAB I. PENDAHULUAN &amp; DESKRIPSI PROJECT</h1>
+
+    <h2 class="section">1.1 Latar Belakang</h2>
+    <p>
+        Pengiriman barang skala global—baik melalui jalur laut (<em>ocean freight</em>) maupun jalur darat (<em>inland trucking</em>)—sering menghadapi keterbatasan transparansi posisi armada, estimasi waktu tiba (ETA), gangguan cuaca maritim, serta penanganan kendala di pelabuhan atau bea cukai. Untuk menjawab permasalahan tersebut, dikembangkan aplikasi web <strong>CargoTrace — Space Visibility &amp; Global Logistics Platform</strong> berbasis Laravel 13.
+    </p>
+
+    <h2 class="section">1.2 Tujuan &amp; Ruang Lingkup Sistem</h2>
+    <p>
+        CargoTrace dirancang sebagai pusat kendali (<em>Command Center</em>) dan portal publik pelacakan pengiriman yang memadukan visualisasi <strong>Bola Dunia 3D interaktif</strong>, <strong>Peta Jalan &amp; Satelit HD hingga level atap rumah (Zoom 19–21)</strong>, serta pembaruan telemetri real-time setiap 1 detik. Fitur utama yang tersedia meliputi:
+    </p>
+    <ul>
+        <li><strong>Halaman Awal Publik Berpusat Globe 3D (<code>/</code>):</strong> Menampilkan Globe 3D interaktif, bar pencarian &amp; filter moda pengiriman (Laut vs Darat), statistik jaringan, serta kartu resi aktif dengan tema kosmik transparan bernuansa <em>soft pink</em>.</li>
+        <li><strong>Portal Pelacakan Publik (<code>/portal</code>):</strong> Pelanggan dapat melacak nomor resi tanpa login, melihat timeline perjalanan, sisa jarak kilometer, dan posisi kendaraan di peta Leaflet secara langsung.</li>
+        <li><strong>Radar Rute Orbit (<code>/dashboard</code>):</strong> Dasbor pemantauan KPI, mode rute laut dan darat, feed berita/anomali langsung, serta peralihan mulus antara Globe 3D dan Peta Satelit Zoom HD.</li>
+        <li><strong>Pelacakan Satelit HD (<code>/fleet-tracking</code>):</strong> Pemantauan armada aktif dengan pemisahan visual ikon <strong>Kapal Laut</strong> dan <strong>Truk Darat</strong> beserta panah arah gerak dan garis rute dua warna (sudah ditempuh vs menuju tujuan).</li>
+        <li><strong>Manajemen Muatan, Laporan Kinerja &amp; Peringatan Anomali:</strong> Pengelolaan siklus pengiriman (CRUD, pencatatan event tracking, eskalasi dan penyelesaian kendala SLA).</li>
+        <li><strong>Radar Intelijen Eksternal:</strong> Kondisi cuaca maritim pelabuhan dunia, konversi kurs valuta asing real-time, serta warta rantai pasok.</li>
+        <li><strong>Tata Kelola &amp; Keamanan RBAC:</strong> Pengaturan pengguna (<code>Admin</code>, <code>Operator</code>, <code>Customer</code>), log audit aktivitas sistem, dan konfigurasi ambang keterlambatan SLA.</li>
+    </ul>
+
+    <!-- ================= BAB II ================= -->
+    <h1 class="chapter">BAB II. AI, PLUGIN, API, DAN TEKNOLOGI YANG DIGUNAKAN</h1>
+
+    <h2 class="section">2.1 Kecerdasan Buatan (AI) &amp; Tooling Agentic</h2>
+    <p>
+        Selama proses perancangan, penulisan kode, pengujian, dan deployment aplikasi CargoTrace, digunakan beberapa alat bantu berbasis AI dan plugin pengembangan berikut:
+    </p>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width:28%;">Nama AI / Plugin</th>
+                <th style="width:22%;">Kategori</th>
+                <th>Peran dalam Pengerjaan Project</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Antigravity (Google DeepMind)</strong></td>
+                <td>Agentic AI Coding Assistant</td>
+                <td>Membantu merancang arsitektur MVC &amp; Service Layer Laravel 13, menulis implementasi backend/frontend, memperbaiki bug rendering Globe 3D &amp; peta, menyiapkan Dockerfile Railway, serta menjalankan verifikasi otomatis.</td>
+            </tr>
+            <tr>
+                <td><strong>Laravel Boost (<code>laravel/boost</code>)</strong></td>
+                <td>Laravel AI Guidelines &amp; MCP Tooling</td>
+                <td>Menyediakan aturan dan pedoman teknis resmi Laravel (standar PHP 8.4/8.5, konvensi Pint, pengujian PHPUnit, dan struktur service).</td>
+            </tr>
+            <tr>
+                <td><strong>Browser Subagent (Playwright / WebView)</strong></td>
+                <td>Automated UI &amp; Visual Verification</td>
+                <td>Menguji halaman live secara otomatis di URL Railway (login multi-peran, inspeksi rendering Globe 3D, ikon kapal/truk, filter moda, serta deteksi error konsol dan aset CSS/JS).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 class="section">2.2 Stack Framework, Library Frontend, dan Package</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width:28%;">Teknologi / Library</th>
+                <th style="width:18%;">Versi / Jenis</th>
+                <th>Fungsi Utama</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>PHP &amp; Laravel Framework</strong></td>
+                <td>PHP 8.4 / Laravel 13</td>
+                <td>Fondasi backend, routing web &amp; API, Eloquent ORM, validasi, kebijakan otorisasi (Policy), serta penjadwalan &amp; caching.</td>
+            </tr>
+            <tr>
+                <td><strong>Laravel Sanctum</strong></td>
+                <td><code>laravel/sanctum ^4.0</code></td>
+                <td>Autentikasi token API REST (<code>/api/*</code>) dan proteksi sesi aplikasi web.</td>
+            </tr>
+            <tr>
+                <td><strong>Blade + Tailwind CSS v3 + Vite 5</strong></td>
+                <td>Frontend Build Stack</td>
+                <td>Antarmuka responsif bergaya <em>Cosmic Space Visibility</em> dengan efek <em>glassmorphism</em> transparan dan palet aksen <em>soft pink</em>.</td>
+            </tr>
+            <tr>
+                <td><strong>Globe.gl &amp; Three.js (<code>three-globe</code>)</strong></td>
+                <td><code>globe.gl@2.32.1</code></td>
+                <td>Rendering Bola Dunia 3D interaktif bertekstur <em>Blue Marble</em> dengan atmosfer ungu kosmik serta kurva rute solid <em>dual-layer</em> dengan pulsa cahaya mengalir 60fps.</td>
+            </tr>
+            <tr>
+                <td><strong>Leaflet.js</strong></td>
+                <td><code>leaflet@1.9.4</code></td>
+                <td>Peta interaktif 2D anti-membal dengan pemisahan marker SVG kapal vs truk, panah arah gerak (<code>heading_deg</code>), garis progres bercahaya mengalir, serta zoom hingga level 21.</td>
+            </tr>
+            <tr>
+                <td><strong>Laravel Pint &amp; PHPUnit</strong></td>
+                <td>Dev / Quality Tools</td>
+                <td>Penjaga konsistensi gaya kode PSR/Laravel (Pint) dan kerangka pengujian fitur serta unit test otomatis (PHPUnit).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 class="section">2.3 Integrasi API Eksternal &amp; Provider Peta</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width:27%;">API / Provider</th>
+                <th style="width:31%;">Endpoint / Sumber</th>
+                <th>Penggunaan di Aplikasi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Open-Meteo Forecast API</strong></td>
+                <td><code>api.open-meteo.com/v1/forecast</code></td>
+                <td>Mengambil data cuaca maritim real-time per pelabuhan/hub (suhu, kelembapan, tekanan udara, kecepatan angin) dengan cache 15 menit &amp; fallback.</td>
+            </tr>
+            <tr>
+                <td><strong>OpenStreetMap Nominatim</strong></td>
+                <td><code>nominatim.openstreetmap.org/search</code></td>
+                <td>Pencarian otomatis koordinat lintang/bujur (<em>geocoding</em>) saat menambahkan hub pelabuhan atau kota baru pada Master Data.</td>
+            </tr>
+            <tr>
+                <td><strong>Open ExchangeRate &amp; Frankfurter API</strong></td>
+                <td><code>open.er-api.com/v6/latest</code> &amp; <code>api.frankfurter.app/latest</code></td>
+                <td>Mengambil nilai tukar real-time untuk <strong>165 mata uang seluruh dunia</strong> beserta nama negara dan kalkulator deklarasi kepabeanan pada menu Valuta &amp; Devisa.</td>
+            </tr>
+            <tr>
+                <td><strong>Google Maps &amp; OSM Tile Layers</strong></td>
+                <td><code>mt1.google.com/vt</code> &amp; OSM</td>
+                <td>Menyediakan layer Peta Jalan Asli, Satelit HD + Label, serta OpenStreetMap pada komponen peta Leaflet.</td>
+            </tr>
+            <tr>
+                <td><strong>CargoTrace REST &amp; Pulse API</strong></td>
+                <td><code>/api/*</code> &amp; <code>/realtime/*</code></td>
+                <td>Endpoint internal untuk update posisi telemetri 1 detik (<code>getOrbitPulse</code>, <code>getFleetPulse</code>) dan koleksi Postman (<code>docs/CargoTrace.postman_collection.json</code>).</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 class="section">2.4 Basis Data, Containerization &amp; Cloud Hosting</h2>
+    <ul>
+        <li><strong>Database Relasional:</strong> Menggunakan SQLite (default portabel serta fallback runtime container) yang kompatibel penuh dengan MySQL/PostgreSQL melalui migrasi Laravel (10 tabel domain: <code>users</code>, <code>carriers</code>, <code>locations</code>, <code>shipments</code>, <code>shipment_items</code>, <code>tracking_events</code>, <code>shipment_exceptions</code>, <code>notifications</code>, <code>audit_logs</code>, dan <code>system_settings</code>).</li>
+        <li><strong>Docker Multi-Stage:</strong> Menggunakan <code>node:20-slim</code> untuk kompilasi aset Vite produksi, dilanjutkan <code>php:8.4-fpm</code> dengan Nginx dan skrip startup <code>docker/start.sh</code>.</li>
+        <li><strong>GitHub &amp; Railway Cloud Hosting:</strong> Source code dikelola di GitHub dan dideploy otomatis ke Railway pada URL publik <code>https://web-production-7d57b042.up.railway.app</code>.</li>
+    </ul>
+
+    <!-- ================= BAB III ================= -->
+    <div class="page-break"></div>
+    <h1 class="chapter">BAB III. ARSITEKTUR SISTEM &amp; TAMPILAN APLIKASI</h1>
+
+    <h2 class="section">3.1 Pola Arsitektur Backend &amp; Hak Akses (RBAC)</h2>
+    <p>
+        Aplikasi memisahkan logika bisnis dari controller menggunakan pola <strong>Service Layer</strong> (<code>ShipmentService</code>, <code>TrackingService</code>, <code>EtaService</code>, <code>ExceptionService</code>, <code>AuditService</code>, <code>NotificationService</code>, <code>ExternalIntelligenceService</code>, <code>DashboardMetricsService</code>, <code>RealtimeTelemetryService</code>, <code>RealCompanyCatalog</code>, dan <code>WorldCurrencyCatalog</code>). Keamanan akses diatur melalui middleware <code>EnsureUserHasRole</code> serta Laravel Policies sehingga fitur tata kelola admin (pengguna, log audit, SLA) hanya dapat diakses oleh Admin, operasional muatan oleh Admin dan Operator, sedangkan Customer hanya melihat pengiriman miliknya sendiri. Setiap pengiriman menampilkan PT pengirim &amp; penerima asli per negara, rincian barang, koridor jalur laut/darat, armada kapal/truk, serta cuaca pelabuhan real-time.
+    </p>
+
+    <h2 class="section">3.2 Tampilan Antarmuka Hasil Implementasi</h2>
+    <div class="figure">
+        <img src="report_assets/landing_globe.png" alt="Halaman Awal Publik CargoTrace dengan Globe 3D">
+        <div class="figure-caption">Gambar 3.1 Halaman awal publik CargoTrace berpusat pada Globe 3D interaktif dengan garis rute hidup bersinar, pencarian resi, filter moda, dan tema kosmik soft pink.</div>
+    </div>
+
+    <div class="figure">
+        <img src="report_assets/fleet_tracking.png" alt="Halaman Pelacakan Satelit HD CargoTrace">
+        <div class="figure-caption">Gambar 3.2 Halaman Pelacakan Satelit HD dengan pemisahan ikon kapal laut dan truk darat berarah serta garis rute Asal &rarr; Tujuan.</div>
+    </div>
+
+    <div class="figure">
+        <img src="report_assets/currency_world.png" alt="Halaman Valuta & Devisa 165 Mata Uang Dunia">
+        <div class="figure-caption">Gambar 3.3 Halaman Valuta &amp; Devisa yang mendukung 165 mata uang seluruh dunia secara real-time lengkap dengan kalkulator lintas negara.</div>
+    </div>
+
+    <!-- ================= BAB IV & V ================= -->
+    <h1 class="chapter">BAB IV. PENGUJIAN &amp; DEPLOYMENT</h1>
+    <p>
+        Pengujian dilakukan pada tiga lapisan untuk memastikan kestabilan aplikasi sebelum dipublikasikan:
+    </p>
+    <ol>
+        <li><strong>Pengujian Otomatis (PHPUnit):</strong> Menjalankan seluruh <em>Feature Test</em> dan <em>Unit Test</em> (autentikasi API Sanctum, RBAC, siklus hidup pengiriman, perhitungan ETA, API geocoding dengan simulasi kegagalan HTTP, endpoint real-time 1 detik, halaman detail muatan, kurs 165 mata uang dunia, serta halaman awal publik) dengan hasil <strong>12 passed, 111 assertions</strong>.</li>
+        <li><strong>Kualitas Kode &amp; Asset Build:</strong> Pemeriksaan format kode menggunakan <code>laravel/pint --test</code> lolos tanpa pelanggaran, dan proses <code>npm run build</code> menghasilkan bundel CSS/JS produksi secara bersih.</li>
+        <li><strong>Verifikasi Live Hosting (Railway):</strong> Seluruh rute utama (<code>/</code>, <code>/portal</code>, <code>/login</code>, <code>/dashboard</code>, <code>/fleet-tracking</code>, <code>/shipments/{id}</code>, <code>/analytics</code>, <code>/exceptions</code>, <code>/intelligence/maritime</code>, <code>/intelligence/currency</code>) terverifikasi aktif dengan status HTTP 200 tanpa error konsol.</li>
+    </ol>
+
+    <h1 class="chapter">BAB V. PENUTUP</h1>
+    <p>
+        Aplikasi web <strong>CargoTrace — Space Visibility</strong> berhasil dirancang, diimplementasikan, diuji, dan di-deploy secara online di Railway. Integrasi Laravel 13, Sanctum, Globe.gl, Leaflet.js, API cuaca/geocoding/kurs eksternal, serta dukungan AI selama pengembangan menghasilkan platform monitoring logistik laut dan darat yang responsif, informatif, dan siap digunakan baik oleh pengunjung publik maupun operator logistik.
+    </p>
+</body>
+</html>

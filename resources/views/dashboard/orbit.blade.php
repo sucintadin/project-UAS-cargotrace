@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Radar Rute Orbit — CargoTrace')
+@section('title', 'Radar Rute Orbit — CINTRACE')
 @section('page_title', 'Radar Rute Orbit')
 
 @section('content')
@@ -447,6 +447,13 @@ function init3DGlobe() {
             mat.emissive.set('#1e1b4b');
             mat.emissiveIntensity = 0.28;
         }
+    }
+
+    if (typeof globeInstance.lights === 'function') {
+        globeInstance.lights().forEach(l => {
+            if (l.isAmbientLight) l.intensity = 2.6;
+            if (l.isDirectionalLight) l.intensity = 0.55;
+        });
     }
 
     const controls = globeInstance.controls();

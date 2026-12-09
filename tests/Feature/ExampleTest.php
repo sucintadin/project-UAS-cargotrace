@@ -15,7 +15,7 @@ class ExampleTest extends TestCase
 
         $this->get('/')
             ->assertStatus(200)
-            ->assertSee('CargoTrace')
+            ->assertSee('CINTRACE')
             ->assertSee('Pengiriman Laut')
             ->assertSee('landingGlobe3d')
             ->assertSee('Dari PT:')

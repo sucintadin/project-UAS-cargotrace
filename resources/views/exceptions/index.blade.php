@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Peringatan Anomali — CargoTrace')
+@section('title', 'Peringatan Anomali — CINTRACE')
 @section('page_title', 'Peringatan Anomali')
 
 @section('content')

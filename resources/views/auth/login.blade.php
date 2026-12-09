@@ -1,19 +1,22 @@
 @extends('layouts.guest')
 
-@section('title', 'Masuk — CargoTrace Space Visibility')
+@section('title', 'Masuk — CINTRACE Space Visibility')
 
 @section('content')
 <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md cosmic-card rounded-3xl p-7 sm:p-8">
         <div class="flex items-center gap-3 mb-6">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-pink-300 via-purple-400 to-cyan-400 shadow-[0_0_24px_rgba(244,180,212,0.4)] flex items-center justify-center">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-cyan-400 shadow-[0_0_24px_rgba(168,85,247,0.45)] flex items-center justify-center">
                 <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5-5h15l1.5 5M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/>
+                    <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
+                    <circle cx="12" cy="12" r="5" stroke-opacity="0.75"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l5.5-5.5"/>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
                 </svg>
             </div>
             <div>
-                <h1 class="text-xl font-bold text-white leading-none">CargoTrace</h1>
-                <p class="text-[10px] font-semibold tracking-[0.2em] text-purple-300/80 uppercase mt-1">SPACE VISIBILITY</p>
+                <h1 class="text-xl font-bold text-white leading-none">CINTRACE</h1>
+                <p class="text-[10px] font-semibold tracking-[0.18em] text-purple-300/80 uppercase mt-1">CARGO SPACE VISIBILITY</p>
             </div>
         </div>
 
@@ -52,13 +55,13 @@
         <div class="mt-6 pt-5 border-t border-white/10">
             <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Akun Demo Cepat (Password: password123)</div>
             <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="fillDemo('admin@cargotrace.io')" class="px-2.5 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[11px] font-semibold text-purple-200 transition">
-                    Admin (SJ)
+                <button type="button" onclick="fillDemo('admin@CINTRACE.io')" class="px-2.5 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[11px] font-semibold text-purple-200 transition">
+                    Admin (SA)
                 </button>
-                <button type="button" onclick="fillDemo('operator@cargotrace.io')" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-[11px] font-semibold text-sky-200 transition">
+                <button type="button" onclick="fillDemo('operator@CINTRACE.io')" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-[11px] font-semibold text-sky-200 transition">
                     Operator
                 </button>
-                <button type="button" onclick="fillDemo('customer@cargotrace.io')" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition">
+                <button type="button" onclick="fillDemo('customer@CINTRACE.io')" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition">
                     Customer
                 </button>
             </div>

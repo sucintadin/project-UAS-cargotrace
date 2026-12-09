@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Kinerja — CargoTrace')
+@section('title', 'Laporan Kinerja — CINTRACE')
 @section('page_title', 'Laporan Kinerja')
 
 @section('content')

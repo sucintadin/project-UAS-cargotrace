@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'CargoTrace — Space Visibility & Global Logistics Platform')
+@section('title', 'CINTRACE — Space Visibility & Global Logistics Platform')
 
 @section('content')
 {{-- Top Announcement Strip matching reference structure in soft-pink cosmic cargo style --}}
@@ -8,7 +8,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-pink-50/95">
         <div class="flex items-center gap-2 font-medium">
             <svg class="w-3.5 h-3.5 text-cyan-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.35 7-11a7 7 0 10-14 0c0 6.65 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            <span>CargoTrace Global Hub: Pelabuhan Tanjung Priok, Jakarta &amp; Koridor Maritim Dunia</span>
+            <span>CINTRACE Global Hub: Pelabuhan Tanjung Priok, Jakarta &amp; Koridor Maritim Dunia</span>
         </div>
         <div class="flex items-center gap-3 text-pink-100/90">
             <span class="inline-flex items-center gap-1.5">
@@ -16,7 +16,7 @@
                 Operasional Real-Time 24/7 WIB
             </span>
             <span class="hidden sm:inline text-pink-200/40">|</span>
-            <span>Email: dispatch@cargotrace.io</span>
+            <span>Email: dispatch@CINTRACE.io</span>
         </div>
     </div>
 </div>
@@ -25,14 +25,17 @@
 <header class="w-full border-b border-white/10 bg-[#0b0920]/45 backdrop-blur-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-300 via-purple-400 to-cyan-400 shadow-[0_0_22px_rgba(244,180,212,0.4)] flex items-center justify-center group-hover:scale-105 transition">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-cyan-400 shadow-[0_0_22px_rgba(168,85,247,0.45)] flex items-center justify-center group-hover:scale-105 transition">
                 <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 0c2.5 2.7 4 6.2 4 10s-1.5 7.3-4 10m0-20c-2.5 2.7-4 6.2-4 10s1.5 7.3 4 10M2 12h20"/>
+                    <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
+                    <circle cx="12" cy="12" r="5" stroke-opacity="0.75"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l5.5-5.5"/>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
                 </svg>
             </div>
             <div>
-                <div class="text-lg font-extrabold text-white leading-none tracking-tight">CargoTrace</div>
-                <div class="text-[10px] font-semibold tracking-[0.18em] text-cyan-300/85 uppercase mt-1">SPACE VISIBILITY &amp; LOGISTICS</div>
+                <div class="text-lg font-extrabold text-white leading-none tracking-tight">CINTRACE</div>
+                <div class="text-[10px] font-semibold tracking-[0.18em] text-purple-300/85 uppercase mt-1">CARGO SPACE VISIBILITY</div>
             </div>
         </a>
 
@@ -321,7 +324,7 @@
                         <div class="relative h-44 w-full overflow-hidden bg-[#0a0820]">
                             <img src="{{ $thumb }}"
                                  onerror="this.onerror=null;this.src='{{ asset('images/news/port-terminal.jpg') }}';"
-                                 alt="{{ $news['title'] ?? 'Berita CargoTrace' }}"
+                                 alt="{{ $news['title'] ?? 'Berita CINTRACE' }}"
                                  loading="lazy"
                                  class="w-full h-full object-cover transition duration-300 hover:scale-105">
                             <div class="absolute inset-0 bg-gradient-to-t from-[#09071a] via-[#09071a]/20 to-transparent"></div>
@@ -338,7 +341,7 @@
                         </div>
                     </div>
                     <div class="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
-                        <span class="text-slate-400 truncate">Sumber: <strong class="text-slate-200">{{ $news['source'] ?? 'CargoTrace' }}</strong></span>
+                        <span class="text-slate-400 truncate">Sumber: <strong class="text-slate-200">{{ $news['source'] ?? 'CINTRACE' }}</strong></span>
                         @if(!empty($news['url']))
                             <a href="{{ $news['url'] }}" target="{{ $isExternal ? '_blank' : '_self' }}" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 font-semibold shrink-0">
                                 Baca Berita &rarr;
@@ -390,7 +393,7 @@
 
 <footer class="border-t border-white/10 bg-[#070618]/60 backdrop-blur-md py-5 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
-        <div>&copy; {{ date('Y') }} <strong class="text-white">CargoTrace — Space Visibility</strong>. Global Maritime &amp; Inland Freight Platform.</div>
+        <div>&copy; {{ date('Y') }} <strong class="text-white">CINTRACE — Space Visibility</strong>. Global Maritime &amp; Inland Freight Platform.</div>
         <div class="flex items-center gap-4">
             <a href="{{ route('public.portal') }}" class="hover:text-cyan-300">Portal Publik</a>
             <a href="{{ route('login') }}" class="hover:text-purple-300">Masuk</a>
@@ -475,6 +478,13 @@
         }
     }
 
+    if (typeof globe.lights === 'function') {
+        globe.lights().forEach(l => {
+            if (l.isAmbientLight) l.intensity = 2.6;
+            if (l.isDirectionalLight) l.intensity = 0.55;
+        });
+    }
+
     const controls = globe.controls();
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.55;
@@ -548,7 +558,7 @@
                             </div>
                         </div>
                         <div class="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
-                            <span class="text-slate-400 truncate">Sumber: <strong class="text-slate-200">${esc(news.source || 'CargoTrace')}</strong></span>
+                            <span class="text-slate-400 truncate">Sumber: <strong class="text-slate-200">${esc(news.source || 'CINTRACE')}</strong></span>
                             ${news.url ? `<a href="${esc(news.url)}" target="${isExt ? '_blank' : '_self'}" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 font-semibold shrink-0">Baca Berita &rarr;</a>` : ''}
                         </div>
                     </article>

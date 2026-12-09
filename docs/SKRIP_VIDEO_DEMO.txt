@@ -31,8 +31,9 @@ dan darat secara real-time."
 
 "Di bawah Hero terdapat bar pencarian nomor resi dan filter moda transportasi.
 Kita dapat memfilter pengiriman Laut atau Darat secara langsung, serta melihat
-katalog rute aktif yang sudah membedakan ikon kapal untuk pengiriman laut dan
-ikon truk untuk pengiriman darat."
+katalog rute aktif yang sudah menampilkan data PT pengirim asli, PT penerima
+tujuan, rincian barang bawaan, koridor jalur laut/darat, armada kapal atau truk,
+dan ikon berbeda antara kapal laut dengan truk darat."
 
 [AKSI: Pilih dropdown 'Pengiriman Laut' -> klik 'Filter & Lacak' -> klik salah satu tombol 'Lacak di Peta Satelit HD']
 
@@ -93,9 +94,10 @@ BAGIAN 5 — RADAR INTELIJEN EKSTERNAL & PENUTUP (3:30 - 4:30)
 
 NARASI:
 "CargoTrace juga terintegrasi dengan API eksternal real-time, di antaranya
-Open-Meteo API untuk memantau cuaca maritim di pelabuhan dunia, Frankfurter API
-untuk konversi kurs valuta asing, serta OpenStreetMap Nominatim Geocoding API
-saat menambahkan titik pelabuhan atau hub baru pada Master Data.
+Open-Meteo API untuk memantau cuaca maritim di pelabuhan dunia, Open ExchangeRate
+API dan Frankfurter API untuk konversi 165 mata uang seluruh dunia secara live,
+serta OpenStreetMap Nominatim Geocoding API saat menambahkan titik pelabuhan
+atau hub baru pada Master Data.
 
 Seluruh fitur juga telah diuji dengan automated test PHPUnit serta di-deploy
 menggunakan Docker dan Railway. Demikian demonstrasi aplikasi CargoTrace ini,

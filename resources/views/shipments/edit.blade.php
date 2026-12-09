@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit ' . $shipment->shipment_number . ' — CargoTrace')
+@section('title', 'Edit ' . $shipment->shipment_number . ' — CINTRACE')
 @section('page_title', 'Edit Pengiriman ' . $shipment->shipment_number)
 
 @section('content')

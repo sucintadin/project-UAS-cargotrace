@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'CargoTrace — Space Visibility')</title>
+    <title>@yield('title', 'CINTRACE — Space Visibility')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,14 +78,17 @@
             <div class="overflow-y-auto px-3.5 py-5">
                 {{-- Brand Logo --}}
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2 mb-6 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-300 via-purple-400 to-cyan-400 shadow-[0_0_22px_rgba(244,180,212,0.4)] flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-cyan-400 shadow-[0_0_22px_rgba(168,85,247,0.45)] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5-5h15l1.5 5M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5M2 20c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/>
+                            <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
+                            <circle cx="12" cy="12" r="5" stroke-opacity="0.75"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l5.5-5.5"/>
+                            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
                         </svg>
                     </div>
                     <div>
-                        <div class="text-[18px] font-bold tracking-tight text-white leading-none">CargoTrace</div>
-                        <div class="text-[9.5px] font-semibold tracking-[0.2em] text-purple-300/75 mt-1 uppercase">SPACE VISIBILITY</div>
+                        <div class="text-[18px] font-bold tracking-tight text-white leading-none">CINTRACE</div>
+                        <div class="text-[9.5px] font-semibold tracking-[0.18em] text-purple-300/80 mt-1 uppercase">CARGO SPACE VISIBILITY</div>
                     </div>
                 </a>
 
@@ -244,7 +247,7 @@
 
                 <div class="flex items-center gap-3">
                     @if(auth()->user()->isStaff())
-                        <button type="button" onclick="CargoTrace.toggleModal('newShipmentModal', true)" class="btn-cosmic-primary inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-white">
+                        <button type="button" onclick="CINTRACE.toggleModal('newShipmentModal', true)" class="btn-cosmic-primary inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-white">
                             <span>+ Pengiriman Baru</span>
                         </button>
                     @endif
@@ -346,9 +349,9 @@
                 <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
                     <div>
                         <h3 class="text-base font-bold text-white">Buat Pengiriman Baru</h3>
-                        <p class="text-xs text-slate-400 mt-0.5">Registrasi shipment baru ke jaringan CargoTrace Space Visibility</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Registrasi shipment baru ke jaringan CINTRACE Space Visibility</p>
                     </div>
-                    <button type="button" onclick="CargoTrace.toggleModal('newShipmentModal', false)" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+                    <button type="button" onclick="CINTRACE.toggleModal('newShipmentModal', false)" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
                 </div>
 
                 <form method="POST" action="{{ route('shipments.store') }}" class="space-y-4">
@@ -416,7 +419,7 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
-                        <button type="button" onclick="CargoTrace.toggleModal('newShipmentModal', false)" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5">Batal</button>
+                        <button type="button" onclick="CINTRACE.toggleModal('newShipmentModal', false)" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5">Batal</button>
                         <button type="submit" class="btn-cosmic-primary px-5 py-2 rounded-xl text-xs font-semibold text-white">Simpan Pengiriman</button>
                     </div>
                 </form>

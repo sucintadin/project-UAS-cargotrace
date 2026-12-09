@@ -36,7 +36,7 @@ class CargoTraceSeeder extends Seeder
         $password = Hash::make('password123');
 
         $admin = User::query()->create([
-            'name' => 'Sarah Johnson',
+            'name' => 'Sucinta Adinda Al Fitri',
             'email' => 'admin@cargotrace.io',
             'password' => $password,
             'role' => UserRole::Admin,

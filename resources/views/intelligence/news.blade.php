@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Warta Supply Chain — CargoTrace')
+@section('title', 'Warta Supply Chain — CINTRACE')
 @section('page_title', 'Warta Supply Chain')
 
 @section('content')

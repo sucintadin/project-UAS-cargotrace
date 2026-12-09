@@ -1,16 +1,21 @@
 @extends('layouts.guest')
 
-@section('title', 'Portal Publik Pelacakan — CargoTrace')
+@section('title', 'Portal Publik Pelacakan — CINTRACE')
 
 @section('content')
 <div class="max-w-5xl w-full mx-auto px-4 py-8 space-y-6">
     <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-300 via-purple-400 to-cyan-400 flex items-center justify-center shadow-[0_0_20px_rgba(244,180,212,0.4)]">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5-5h15l1.5 5M5 12V7a2 2 0 012-2h10a2 2 0 012 2v5"/></svg>
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.45)]">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
+                    <circle cx="12" cy="12" r="5" stroke-opacity="0.75"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l5.5-5.5"/>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+                </svg>
             </div>
             <div>
-                <div class="text-lg font-bold text-white leading-none">CargoTrace</div>
+                <div class="text-lg font-bold text-white leading-none">CINTRACE</div>
                 <div class="text-[10px] tracking-[0.2em] text-purple-300/80 uppercase mt-1">PORTAL PELACAKAN PUBLIK</div>
             </div>
         </div>
@@ -207,7 +212,7 @@ function makePubIcon(deg) {
         'destination' => ($shipment->destination?->city ?? '').', '.($shipment->destination?->country ?? ''),
         'cargo' => $shipment->cargo_manifest ?? $shipment->cargo_type,
         'corridor' => $shipment->route_corridor ?? ($shipment->transport_mode === 'sea' ? 'Jalur Laut Internasional' : 'Jalur Darat Kontinental'),
-        'fleet' => $shipment->vessel_or_fleet_name ?? $shipment->carrier?->name ?? 'CargoTrace Fleet',
+        'fleet' => $shipment->vessel_or_fleet_name ?? $shipment->carrier?->name ?? 'CINTRACE Fleet',
         'carrier' => $shipment->carrier?->name ?? '-',
         'status' => $shipment->current_status->value,
     ];

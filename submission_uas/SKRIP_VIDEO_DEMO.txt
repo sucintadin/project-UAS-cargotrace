@@ -1,0 +1,105 @@
+================================================================================
+PANDUAN & SKRIP NARASI VIDEO DEMO (VOICEOVER TANPA WAJAH)
+CargoTrace — Space Visibility & Global Logistics Platform
+Durasi Ideal: 3 - 5 Menit | Resolusi Rekam: 1080p Fullscreen Browser
+================================================================================
+
+PERSIAPAN SEBELUM REKAM:
+1. Buka tab browser ke: https://web-production-7d57b042.up.railway.app/
+   (Pastikan dalam keadaan belum login / logout dulu agar alur dari awal terlihat).
+2. Gunakan OBS Studio / Xbox Game Bar (Win+G) / Loom (Mode Screen Only, Cam Off).
+3. Siapkan mikrofon di ruangan yang tenang.
+
+--------------------------------------------------------------------------------
+BAGIAN 1 — PEMBUKAAN & HALAMAN AWAL PUBLIK (0:00 - 0:45)
+--------------------------------------------------------------------------------
+[Tampilan di layar: Halaman awal https://web-production-7d57b042.up.railway.app/]
+
+NARASI:
+"Assalamu'alaikum warahmatullahi wabarakatuh / Salam sejahtera. Perkenalkan nama
+saya [NAMA ANDA], NIM [NIM ANDA], dari kelas [KELAS ANDA]. Pada video ini saya
+akan mendemokan aplikasi web CargoTrace: Space Visibility & Global Logistics
+Platform yang telah berhasil di-deploy secara online di Railway.
+
+Saat website pertama kali dibuka, pengunjung langsung disambut halaman awal
+publik bertema antariksa dengan efek kaca transparan dan aksen soft pink.
+Di bagian kanan Hero terdapat Bola Dunia 3D interaktif berbasis Globe.gl yang
+menampilkan rute pengiriman aktif secara global beserta lengkungan jalur laut
+dan darat secara real-time."
+
+[AKSI: Putar/geser Globe 3D sedikit dengan mouse, lalu scroll ke bawah]
+
+"Di bawah Hero terdapat bar pencarian nomor resi dan filter moda transportasi.
+Kita dapat memfilter pengiriman Laut atau Darat secara langsung, serta melihat
+katalog rute aktif yang sudah menampilkan data PT pengirim asli, PT penerima
+tujuan, rincian barang bawaan, koridor jalur laut/darat, armada kapal atau truk,
+dan ikon berbeda antara kapal laut dengan truk darat."
+
+[AKSI: Pilih dropdown 'Pengiriman Laut' -> klik 'Filter & Lacak' -> klik salah satu tombol 'Lacak di Peta Satelit HD']
+
+--------------------------------------------------------------------------------
+BAGIAN 2 — PORTAL PELACAKAN PUBLIK (0:45 - 1:30)
+--------------------------------------------------------------------------------
+[Tampilan di layar: Halaman /portal dengan detail resi & peta Leaflet]
+
+NARASI:
+"Tanpa harus login, pelanggan dapat melacak nomor resi pengiriman di Portal
+Publik. Di sini terlihat timeline perjalanan barang, persentase progress,
+sisa jarak kilometer, serta peta interaktif Leaflet dengan pilihan Peta Jalan Asli
+dan Satelit HD hingga zoom level atap rumah yang diperbarui secara real-time
+setiap satu detik."
+
+[AKSI: Klik 'Satelit HD' lalu klik tombol 'Zoom Atap (19)', kemudian klik tombol 'Masuk Command Center']
+
+--------------------------------------------------------------------------------
+BAGIAN 3 — LOGIN & RADAR RUTE ORBIT / GLOBE 3D (1:30 - 2:30)
+--------------------------------------------------------------------------------
+[Tampilan di layar: Halaman /login -> klik 'Admin (SJ)' -> klik 'Masuk ke Dashboard']
+
+NARASI:
+"Sekarang kita masuk ke Command Center menggunakan akun Admin. Sistem ini
+menerapkan Role-Based Access Control untuk Admin, Operator, dan Customer.
+
+Halaman utama Command Center adalah Radar Rute Orbit. Di bagian atas terdapat
+live telemetry yang terupdate setiap detik, ringkasan armada Kargo Laut dan
+Kargo Darat, serta 5 kartu KPI utama. Di bawahnya terdapat Radar Bola Dunia 3D
+yang terhubung dengan 59 rute aktif. Garis lengkung solid menunjukkan rute
+dari titik asal ke tujuan, dan kita dapat mengklik titik kendaraan untuk melihat
+detail rute atau langsung beralih ke Peta Satelit Zoom HD."
+
+[AKSI: Klik salah satu titik di Globe -> klik 'Lacak di Peta Asli (19)' atau tombol 'Peta Satelit Zoom HD']
+
+--------------------------------------------------------------------------------
+BAGIAN 4 — PELACAKAN SATELIT HD & MANAJEMEN MUATAN (2:30 - 3:30)
+--------------------------------------------------------------------------------
+[Tampilan di layar: Menu 'Pelacakan Satelit HD' -> /fleet-tracking]
+
+NARASI:
+"Pada menu Pelacakan Satelit HD atau Fleet Tracking, seluruh kapal laut dan
+truk darat ditampilkan lengkap dengan ikon berbeda, panah arah gerak kendaraan,
+garis jalur yang sudah ditempuh berwarna biru cyan, dan jalur menuju tujuan.
+Jika kita klik salah satu kartu armada di panel kanan, peta otomatis memfokuskan
+lokasi beserta label titik asal dan tujuannya."
+
+[AKSI: Klik menu 'Manajemen Muatan' (/shipments), lalu 'Laporan Kinerja' (/analytics), lalu 'Peringatan Anomali' (/exceptions)]
+
+"Selain pelacakan posisi, admin dan operator juga dapat mengelola data muatan,
+menganalisis ketepatan SLA dan performa mitra ekspedisi pada Laporan Kinerja,
+serta memantau dan menyelesaikan kendala pengiriman pada menu Peringatan Anomali."
+
+--------------------------------------------------------------------------------
+BAGIAN 5 — RADAR INTELIJEN EKSTERNAL & PENUTUP (3:30 - 4:30)
+--------------------------------------------------------------------------------
+[Tampilan di layar: Menu 'Kondisi Maritim' (/intelligence/maritime) dan 'Valuta & Devisa' (/intelligence/currency)]
+
+NARASI:
+"CargoTrace juga terintegrasi dengan API eksternal real-time, di antaranya
+Open-Meteo API untuk memantau cuaca maritim di pelabuhan dunia, Open ExchangeRate
+API dan Frankfurter API untuk konversi 165 mata uang seluruh dunia secara live,
+serta OpenStreetMap Nominatim Geocoding API saat menambahkan titik pelabuhan
+atau hub baru pada Master Data.
+
+Seluruh fitur juga telah diuji dengan automated test PHPUnit serta di-deploy
+menggunakan Docker dan Railway. Demikian demonstrasi aplikasi CargoTrace ini,
+terima kasih atas perhatiannya. Wassalamu'alaikum warahmatullahi wabarakatuh."
+================================================================================

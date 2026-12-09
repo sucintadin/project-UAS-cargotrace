@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kondisi Maritim — CargoTrace')
+@section('title', 'Kondisi Maritim — CINTRACE')
 @section('page_title', 'Dashboard')
 
 @section('content')

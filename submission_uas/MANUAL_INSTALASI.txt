@@ -1,0 +1,147 @@
+================================================================================
+MANUAL INSTALASI PROJECT WEB
+CargoTrace — Space Visibility & Global Logistics Platform (Laravel 13)
+================================================================================
+
+Repository GitHub : https://github.com/sucintadin/project-UAS-cargotrace.git
+Live Hosting URL  : https://web-production-7d57b042.up.railway.app
+
+--------------------------------------------------------------------------------
+1. SPESIFIKASI & PRASYARAT SISTEM (PREREQUISITES)
+--------------------------------------------------------------------------------
+Sebelum menjalankan source code di komputer lokal (Windows / macOS / Linux),
+pastikan perangkat lunak berikut sudah terpasang:
+
+1. PHP         : Versi 8.3 atau 8.4+ (disarankan PHP 8.4 / 8.5 via Laragon / XAMPP / Herd)
+                 Ekstensi PHP wajib aktif: pdo_sqlite, pdo_mysql, pdo_pgsql,
+                 mbstring, openssl, tokenizer, xml, ctype, json, bcmath, curl, fileinfo
+2. Composer    : Versi 2.x (https://getcomposer.org/)
+3. Node.js     : Versi 18.x atau 20.x+ beserta npm (https://nodejs.org/)
+4. Git         : Versi terbaru (https://git-scm.com/)
+5. Database    : SQLite (bawaan PHP, paling praktis) ATAU MySQL / PostgreSQL
+
+Cek versi di terminal/PowerShell:
+  php -v
+  composer -V
+  node -v
+  npm -v
+  git --version
+
+--------------------------------------------------------------------------------
+2. LANGKAH INSTALASI LOKAL (DEVELOPMENT / PENGUJIAN)
+--------------------------------------------------------------------------------
+Langkah 1 — Clone Repository dari GitHub
+  git clone https://github.com/sucintadin/project-UAS-cargotrace.git
+  cd project-UAS-cargotrace
+
+Langkah 2 — Install Dependency Backend (PHP / Composer)
+  composer install
+
+Langkah 3 — Install Dependency Frontend & Compile Asset (Tailwind CSS & Vite)
+  npm install
+  npm run build
+
+Langkah 4 — Konfigurasi File Environment (.env)
+  Salin file .env.example menjadi .env:
+  - Di Windows PowerShell:
+    Copy-Item .env.example .env
+  - Di macOS / Linux / Git Bash:
+    cp .env.example .env
+
+  Jika menggunakan SQLite (paling cepat, tanpa konfigurasi server database):
+  Pastikan baris berikut aktif di file .env:
+    DB_CONNECTION=sqlite
+  Dan buat file database kosong (jika belum ada):
+  - Windows PowerShell:
+    New-Item -ItemType File -Path database/database.sqlite -Force
+  - macOS / Linux:
+    touch database/database.sqlite
+
+  Jika menggunakan MySQL / MariaDB (misal Laragon / XAMPP):
+  Buat database baru bernama "cargotrace" di phpMyAdmin / HeidiSQL, lalu ubah .env:
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=cargotrace
+    DB_USERNAME=root
+    DB_PASSWORD=
+
+Langkah 5 — Generate Application Key
+  php artisan key:generate
+
+Langkah 6 — Jalankan Migrasi Tabel & Seeder Data Awal (Idempoten)
+  php artisan migrate:fresh --seed
+
+  Perintah ini akan membuat 10 tabel domain (users, carriers, locations,
+  shipments, shipment_items, tracking_events, shipment_exceptions,
+  notifications, audit_logs, system_settings) serta mengisi 122 pengiriman,
+  16 hub pelabuhan/kota global, 3 mitra ekspedisi, dan akun pengguna demo.
+
+Langkah 7 — Jalankan Server Aplikasi Lokal
+  php artisan serve --host=127.0.0.1 --port=8000
+
+  Buka browser dan akses:
+  - Halaman Awal (Landing + Globe 3D) : http://127.0.0.1:8000/
+  - Portal Lacak Resi Publik          : http://127.0.0.1:8000/portal
+  - Halaman Login Command Center      : http://127.0.0.1:8000/login
+
+--------------------------------------------------------------------------------
+3. AKUN DEMO & HAK AKSES (RBAC)
+--------------------------------------------------------------------------------
+Password untuk seluruh akun demo: password123
+
+1. Admin (Akses Penuh, Master Data, Audit Log, Konfigurasi SLA):
+   Email    : admin@cargotrace.io
+   Password : password123
+
+2. Operator (Kelola Muatan, Tracking Real-Time, Penanganan Anomali):
+   Email    : operator@cargotrace.io
+   Password : password123
+
+3. Customer (Pemantauan Pengiriman Milik Pelanggan):
+   Email    : customer@cargotrace.io
+   Password : password123
+
+Contoh Nomor Resi untuk Dicoba di Halaman Awal / Portal Publik:
+  - SHP-2026-001284
+  - SHP-2026-001280
+  - SHP-2026-00123
+
+--------------------------------------------------------------------------------
+4. MENJALANKAN PENGUJIAN OTOMATIS (AUTOMATED TESTING)
+--------------------------------------------------------------------------------
+Untuk memverifikasi seluruh fitur, RBAC, API eksternal, dan halaman web:
+  php artisan test
+
+Untuk mengecek standar penulisan kode (Laravel Pint):
+  php vendor/bin/pint --test
+
+--------------------------------------------------------------------------------
+5. KONFIGURASI API EKSTERNAL (OPSIONAL / DEFAULT GRATIS TANPA API KEY)
+--------------------------------------------------------------------------------
+CargoTrace terintegrasi dengan layanan publik gratis berikut (sudah dikonfigurasi
+di config/cargotrace.php dengan fallback otomatis jika sedang offline):
+  OPEN_METEO_URL=https://api.open-meteo.com/v1/forecast
+  NOMINATIM_URL=https://nominatim.openstreetmap.org/search
+  WORLD_FX_URL=https://open.er-api.com/v6/latest
+  FRANKFURTER_URL=https://api.frankfurter.app/latest
+  EXTERNAL_API_TIMEOUT=5
+
+--------------------------------------------------------------------------------
+6. INSTALASI / DEPLOYMENT PRODUKSI (DOCKER & RAILWAY)
+--------------------------------------------------------------------------------
+Project ini sudah dilengkapi Dockerfile multi-stage (Node 20 + PHP 8.4-FPM +
+Nginx) serta script startup docker/start.sh dan railway.toml.
+
+Menjalankan via Docker lokal:
+  docker build -t cargotrace-web .
+  docker run -p 8080:8080 -e APP_ENV=production -e PORT=8080 cargotrace-web
+
+Deployment otomatis di Railway:
+  1. Hubungkan repository GitHub ke service Railway.
+  2. Railway otomatis membaca railway.toml dan membangun Dockerfile.
+  3. Set Environment Variables (APP_ENV=production, APP_DEBUG=false,
+     APP_KEY=base64:..., APP_URL=https://domain-anda.up.railway.app).
+  4. Container otomatis menjalankan migrasi, seeding aman (CargoTraceSeeder),
+     dan melayani HTTP pada port dinamis Railway.
+================================================================================

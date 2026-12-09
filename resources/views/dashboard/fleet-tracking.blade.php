@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pelacakan Satelit HD — CargoTrace')
+@section('title', 'Pelacakan Satelit HD — CINTRACE')
 @section('page_title', 'Fleet Tracking')
 
 @section('content')

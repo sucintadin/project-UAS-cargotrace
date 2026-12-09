@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Valuta & Devisa Dunia — CargoTrace')
+@section('title', 'Valuta & Devisa Dunia — CINTRACE')
 @section('page_title', 'Valuta & Devisa')
 
 @section('content')

@@ -1,6 +1,6 @@
 @extends('layouts.guest')
 
-@section('title', 'Daftar Customer — CargoTrace')
+@section('title', 'Daftar Customer — CINTRACE')
 
 @section('content')
 <div class="flex-1 flex items-center justify-center p-4 sm:p-6">

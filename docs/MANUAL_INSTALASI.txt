@@ -123,6 +123,7 @@ CargoTrace terintegrasi dengan layanan publik gratis berikut (sudah dikonfiguras
 di config/cargotrace.php dengan fallback otomatis jika sedang offline):
   OPEN_METEO_URL=https://api.open-meteo.com/v1/forecast
   NOMINATIM_URL=https://nominatim.openstreetmap.org/search
+  WORLD_FX_URL=https://open.er-api.com/v6/latest
   FRANKFURTER_URL=https://api.frankfurter.app/latest
   EXTERNAL_API_TIMEOUT=5
 
