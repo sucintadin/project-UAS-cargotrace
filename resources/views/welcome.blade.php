@@ -25,14 +25,7 @@
 <header class="w-full border-b border-white/10 bg-[#0b0920]/45 backdrop-blur-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-cyan-400 shadow-[0_0_22px_rgba(168,85,247,0.45)] flex items-center justify-center group-hover:scale-105 transition">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
-                    <circle cx="12" cy="12" r="5" stroke-opacity="0.75"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l5.5-5.5"/>
-                    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
-                </svg>
-            </div>
+            <img src="{{ asset('images/cintrace-logo.png') }}" alt="CINTRACE Logo" class="w-10 h-10 rounded-xl object-cover shadow-[0_0_22px_rgba(168,85,247,0.45)] group-hover:scale-105 transition shrink-0">
             <div>
                 <div class="text-lg font-extrabold text-white leading-none tracking-tight">CINTRACE</div>
                 <div class="text-[10px] font-semibold tracking-[0.18em] text-purple-300/85 uppercase mt-1">CARGO SPACE VISIBILITY</div>

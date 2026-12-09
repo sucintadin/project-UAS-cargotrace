@@ -6,14 +6,7 @@
 <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md cosmic-card rounded-3xl p-7 sm:p-8">
         <div class="flex items-center gap-3 mb-6">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-cyan-400 shadow-[0_0_24px_rgba(168,85,247,0.45)] flex items-center justify-center">
-                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
-                    <circle cx="12" cy="12" r="5" stroke-opacity="0.75"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l5.5-5.5"/>
-                    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
-                </svg>
-            </div>
+            <img src="{{ asset('images/cintrace-logo.png') }}" alt="CINTRACE Logo" class="w-11 h-11 rounded-xl object-cover shadow-[0_0_24px_rgba(168,85,247,0.45)] shrink-0">
             <div>
                 <h1 class="text-xl font-bold text-white leading-none">CINTRACE</h1>
                 <p class="text-[10px] font-semibold tracking-[0.18em] text-purple-300/80 uppercase mt-1">CARGO SPACE VISIBILITY</p>

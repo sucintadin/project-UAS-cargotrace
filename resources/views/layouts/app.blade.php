@@ -78,14 +78,7 @@
             <div class="overflow-y-auto px-3.5 py-5">
                 {{-- Brand Logo --}}
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-2 mb-6 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 via-violet-500 to-cyan-400 shadow-[0_0_22px_rgba(168,85,247,0.45)] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
-                            <circle cx="12" cy="12" r="5" stroke-opacity="0.75"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l5.5-5.5"/>
-                            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/cintrace-logo.png') }}" alt="CINTRACE Logo" class="w-10 h-10 rounded-xl object-cover shadow-[0_0_22px_rgba(168,85,247,0.45)] shrink-0">
                     <div>
                         <div class="text-[18px] font-bold tracking-tight text-white leading-none">CINTRACE</div>
                         <div class="text-[9.5px] font-semibold tracking-[0.18em] text-purple-300/80 mt-1 uppercase">CARGO SPACE VISIBILITY</div>
