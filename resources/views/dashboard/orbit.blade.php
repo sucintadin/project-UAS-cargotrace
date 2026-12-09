@@ -5,17 +5,41 @@
 
 @section('content')
 <div class="space-y-5">
-    {{-- Live Breaking Supply Chain & Telemetry Ticker (Updates every 1 second) --}}
+    {{-- Live Breaking Supply Chain & Telemetry Ticker (Smooth Running Marquee) --}}
+    <style>
+        @keyframes orbitMarquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .orbit-marquee-track {
+            display: inline-flex;
+            align-items: center;
+            gap: 3rem;
+            white-space: nowrap;
+            animation: orbitMarquee 26s linear infinite;
+        }
+        .orbit-marquee-wrap:hover .orbit-marquee-track {
+            animation-play-state: paused;
+        }
+    </style>
     <div class="cosmic-card rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-cyan-400/25">
-        <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-[10px] font-bold tracking-wider text-rose-300 shrink-0">
                 <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
                 LIVE 1s WIRE
             </span>
-            <a id="orbitLiveNewsLink" href="{{ $headline['url'] ?? route('intelligence.news') }}" class="text-xs text-slate-200 hover:text-cyan-300 truncate transition">
-                <strong class="text-cyan-400">[{{ $headline['category'] ?? 'TELEMETRI' }}]</strong>
-                <span id="orbitLiveNewsTitle">{{ $headline['title'] ?? 'Sinkronisasi telemetri global aktif...' }}</span>
-            </a>
+            <div class="orbit-marquee-wrap flex-1 min-w-0 overflow-hidden">
+                <a id="orbitLiveNewsLink" href="{{ $headline['url'] ?? route('intelligence.news') }}" class="orbit-marquee-track text-xs text-slate-200 hover:text-cyan-300 transition">
+                    <span>
+                        <strong id="orbitLiveNewsCat" class="text-cyan-400">[{{ $headline['category'] ?? 'TELEMETRI' }}]</strong>
+                        <span id="orbitLiveNewsTitle">{{ $headline['title'] ?? 'Sinkronisasi telemetri global aktif...' }}</span>
+                    </span>
+                    <span aria-hidden="true">
+                        <strong id="orbitLiveNewsCatDup" class="text-cyan-400">[{{ $headline['category'] ?? 'TELEMETRI' }}]</strong>
+                        <span id="orbitLiveNewsTitleDup">{{ $headline['title'] ?? 'Sinkronisasi telemetri global aktif...' }}</span>
+                    </span>
+                </a>
+            </div>
         </div>
         <div class="text-[11px] font-mono text-emerald-300 shrink-0">
             SYNC: <span id="orbitClock">{{ $serverTime }}</span> UTC+7
@@ -622,7 +646,11 @@ setInterval(async () => {
         document.getElementById('radarPulseTime').textContent = data.server_time;
 
         if (data.headline) {
+            const catTxt = '[' + (data.headline.category || 'TELEMETRI') + ']';
+            document.getElementById('orbitLiveNewsCat').textContent = catTxt;
+            document.getElementById('orbitLiveNewsCatDup').textContent = catTxt;
             document.getElementById('orbitLiveNewsTitle').textContent = data.headline.title;
+            document.getElementById('orbitLiveNewsTitleDup').textContent = data.headline.title;
             document.getElementById('orbitLiveNewsLink').href = data.headline.url || '{{ route("intelligence.news") }}';
         }
 
