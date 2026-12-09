@@ -67,7 +67,7 @@
             <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Akun Demo Cepat (Password: password123)</div>
             <div class="grid grid-cols-3 gap-2">
                 <button type="button" onclick="fillDemo('admin@cintrace.io')" class="px-2.5 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[11px] font-semibold text-purple-200 transition">
-                    Admin (SA)
+                    Admin (CT)
                 </button>
                 <button type="button" onclick="fillDemo('operator@cargotrace.io')" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-[11px] font-semibold text-sky-200 transition">
                     Operator
