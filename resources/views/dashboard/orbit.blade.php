@@ -562,20 +562,20 @@ function renderOrbitSatelliteRoutes() {
 
         // Solid glowing line: Origin -> Current Position (Completed path)
         const completedLine = L.polyline([[r.origin_lat, r.origin_lng], [r.current_lat, r.current_lng]], {
-            color: doneColor, weight: 3.5, opacity: 0.92, className: 'leaflet-glow-track'
+            color: doneColor, weight: 3.5, opacity: 0.92, className: 'leaflet-glow-track', interactive: false
         }).addTo(orbitArcLayer);
 
         // Solid glowing line: Current Position -> Destination (Remaining path)
         const remainingLine = L.polyline([[r.current_lat, r.current_lng], [r.dest_lat, r.dest_lng]], {
-            color: remColor, weight: 2.5, opacity: 0.65, className: 'leaflet-glow-track'
+            color: remColor, weight: 2.5, opacity: 0.65, className: 'leaflet-glow-track', interactive: false
         }).addTo(orbitArcLayer);
 
         // Animated luminous flow stream traveling Origin -> Current -> Destination
         const pulseLine = L.polyline([[r.origin_lat, r.origin_lng], [r.current_lat, r.current_lng], [r.dest_lat, r.dest_lng]], {
-            color: '#ffffff', weight: 2.4, opacity: 0.88, dashArray: '14 50', className: 'leaflet-flow-pulse'
+            color: '#ffffff', weight: 2.4, opacity: 0.88, dashArray: '14 50', className: 'leaflet-flow-pulse', interactive: false
         }).addTo(orbitArcLayer);
 
-        const marker = L.marker([r.current_lat, r.current_lng], { icon: makeDirectionalIcon(r) }).bindPopup(`
+        const marker = L.marker([r.current_lat, r.current_lng], { icon: makeDirectionalIcon(r), zIndexOffset: 2000 }).bindPopup(`
             <div class="text-xs min-w-[250px] space-y-1">
                 <div class="font-bold text-white text-sm">${r.shipment_number}</div>
                 <div class="text-cyan-200"><b>Dari PT:</b> ${r.shipper_company || r.origin_name}</div>

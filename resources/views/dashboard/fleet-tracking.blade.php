@@ -209,18 +209,18 @@ const pulseLineMap = {};
 
 fleetItems.forEach(item => {
     const completedLine = L.polyline([[item.origin_lat, item.origin_lng], [item.current_lat, item.current_lng]], {
-        color: '#38bdf8', weight: 3.5, opacity: 0.92, className: 'leaflet-glow-track'
+        color: '#38bdf8', weight: 3.5, opacity: 0.92, className: 'leaflet-glow-track', interactive: false
     }).addTo(fleetMap);
 
     const remainingLine = L.polyline([[item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]], {
-        color: item.is_delayed ? '#fb7185' : '#f4a8ce', weight: 2.5, opacity: 0.78, className: 'leaflet-glow-track'
+        color: item.is_delayed ? '#fb7185' : '#f4a8ce', weight: 2.5, opacity: 0.78, className: 'leaflet-glow-track', interactive: false
     }).addTo(fleetMap);
 
     const pulseLine = L.polyline([[item.origin_lat, item.origin_lng], [item.current_lat, item.current_lng], [item.dest_lat, item.dest_lng]], {
-        color: '#ffffff', weight: 2.4, opacity: 0.88, dashArray: '14 50', className: 'leaflet-flow-pulse'
+        color: '#ffffff', weight: 2.4, opacity: 0.88, dashArray: '14 50', className: 'leaflet-flow-pulse', interactive: false
     }).addTo(fleetMap);
 
-    const marker = L.marker([item.current_lat, item.current_lng], { icon: makeFleetIcon(item) }).addTo(fleetMap);
+    const marker = L.marker([item.current_lat, item.current_lng], { icon: makeFleetIcon(item), zIndexOffset: 2000 }).addTo(fleetMap);
     marker.bindPopup(buildPopupHtml(item), { autoPan: false });
 
     completedLineMap[item.id] = completedLine;

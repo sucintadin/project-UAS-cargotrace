@@ -341,9 +341,9 @@ let curPt = [{{ $shipment->current_latitude ?? $shipment->origin?->latitude ?? 0
 const eventPts = @json($eventPtsData);
 
 // Solid glowing continuous polylines + animated flowing light stream
-const completedRouteLine = L.polyline([originPt, curPt], { color: '#38bdf8', weight: 4.5, opacity: 0.95, className: 'leaflet-glow-track' }).addTo(detailMap);
-const remainingRouteLine = L.polyline([curPt, destPt], { color: '#f4a8ce', weight: 3, opacity: 0.85, className: 'leaflet-glow-track' }).addTo(detailMap);
-const flowRouteLine = L.polyline([originPt, curPt, destPt], { color: '#ffffff', weight: 2.5, opacity: 0.9, dashArray: '14 50', className: 'leaflet-flow-pulse' }).addTo(detailMap);
+const completedRouteLine = L.polyline([originPt, curPt], { color: '#38bdf8', weight: 4.5, opacity: 0.95, className: 'leaflet-glow-track', interactive: false }).addTo(detailMap);
+const remainingRouteLine = L.polyline([curPt, destPt], { color: '#f4a8ce', weight: 3, opacity: 0.85, className: 'leaflet-glow-track', interactive: false }).addTo(detailMap);
+const flowRouteLine = L.polyline([originPt, curPt, destPt], { color: '#ffffff', weight: 2.5, opacity: 0.9, dashArray: '14 50', className: 'leaflet-flow-pulse', interactive: false }).addTo(detailMap);
 
 L.circleMarker(originPt, { radius: 8, color: '#fff', weight: 2, fillColor: '#0ea5e9', fillOpacity: 1 })
     .addTo(detailMap)
@@ -382,8 +382,8 @@ function makeLiveArrowIcon(deg) {
     });
 }
 
-const liveVehicleMarker = L.marker(curPt, { icon: makeLiveArrowIcon(0), zIndexOffset: 1000 }).addTo(detailMap);
-liveVehicleMarker.bindPopup('<b>{{ $shipment->shipment_number }}</b><br>Memuat posisi live...', { autoPan: false });
+const liveVehicleMarker = L.marker(curPt, { icon: makeLiveArrowIcon(0), zIndexOffset: 2000 }).addTo(detailMap);
+liveVehicleMarker.bindPopup(@json('<div class="text-xs space-y-1"><div class="font-bold text-white">'.$shipment->shipment_number.'</div><div class="text-cyan-200"><b>Dari PT:</b> '.($shipment->shipper_company ?? 'PT Eksportir').'</div><div class="text-emerald-300"><b>Tujuan PT:</b> '.($shipment->consignee_company ?? 'Perusahaan Penerima').'</div><div class="text-pink-200"><b>Muatan:</b> '.($shipment->cargo_manifest ?? $shipment->cargo_type).'</div><div class="text-slate-300"><b>Jalur:</b> '.($shipment->route_corridor ?? $shipment->transport_mode).'</div></div>'), { autoPan: false });
 
 function fitFullRoute() {
     detailMap.fitBounds([originPt, destPt], { padding: [55, 55] });
