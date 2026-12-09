@@ -649,7 +649,16 @@ setInterval(async () => {
             const catTxt = '[' + (data.headline?.category || 'TELEMETRI') + ']';
             const newsTitle = data.headline?.title || 'Sinkronisasi telemetri global aktif';
             const m = data.metrics || {};
-            const summaryTxt = `${newsTitle}   •   [CUACA MARITIM] Tanjung Priok & Selat Malaka: Aman Berlayar (Gelombang 0.8–1.4 m)   •   [ARMADA] Laut: ${m.sea_active ?? '-'} Kapal | Darat: ${m.road_active ?? '-'} Truk   •   [PENGIRIMAN] Total: ${m.total_shipments ?? '-'} | Dalam Perjalanan: ${m.in_transit ?? '-'} | Selesai: ${m.delivered ?? '-'} (${m.delivered_pct ?? '-'}%)   •   [ANOMALI] ${m.open_exceptions ?? 0} Peringatan Aktif`;
+            const routesList = Array.isArray(data.routes) ? data.routes : [];
+            const seaSample = routesList.find(r => r.mode === 'sea');
+            const roadSample = routesList.find(r => r.mode !== 'sea');
+            const seaTrackTxt = seaSample
+                ? `${seaSample.shipment_number} (${seaSample.origin_name} → ${seaSample.destination_name}, ${seaSample.progress_pct || 50}%)`
+                : `${m.sea_active ?? '-'} Kapal Aktif`;
+            const roadTrackTxt = roadSample
+                ? `${roadSample.shipment_number} (${roadSample.origin_name} → ${roadSample.destination_name}, ${roadSample.progress_pct || 50}%)`
+                : `${m.road_active ?? '-'} Truk Aktif`;
+            const summaryTxt = `${newsTitle}   •   [PELACAKAN JALUR LAUT] ${seaTrackTxt}   •   [PELACAKAN JALUR DARAT] ${roadTrackTxt}   •   [CUACA MARITIM] Tanjung Priok & Selat Malaka: Aman Berlayar (Gelombang 0.8–1.4 m)   •   [ARMADA] Laut: ${m.sea_active ?? '-'} Kapal | Darat: ${m.road_active ?? '-'} Truk   •   [PENGIRIMAN] Total: ${m.total_shipments ?? '-'} | Dalam Perjalanan: ${m.in_transit ?? '-'} | Selesai: ${m.delivered ?? '-'} (${m.delivered_pct ?? '-'}%)   •   [ANOMALI] ${m.open_exceptions ?? 0} Peringatan Aktif`;
             document.getElementById('orbitLiveNewsCat').textContent = catTxt;
             document.getElementById('orbitLiveNewsCatDup').textContent = catTxt;
             document.getElementById('orbitLiveNewsTitle').textContent = summaryTxt;
