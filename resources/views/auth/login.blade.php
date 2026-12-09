@@ -30,11 +30,11 @@
             @csrf
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Email</label>
-                <input id="loginEmail" type="email" name="email" value="{{ old('email') }}" required autofocus class="cosmic-input w-full px-3.5 py-2.5 text-xs" placeholder="admin@cargotrace.io">
+                <input id="loginEmail" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="off" class="cosmic-input w-full px-3.5 py-2.5 text-xs" placeholder="Masukkan email Anda">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Kata Sandi</label>
-                <input id="loginPassword" type="password" name="password" required class="cosmic-input w-full px-3.5 py-2.5 text-xs" placeholder="••••••••">
+                <input id="loginPassword" type="password" name="password" required autocomplete="new-password" class="cosmic-input w-full px-3.5 py-2.5 text-xs" placeholder="Masukkan kata sandi">
             </div>
             <div class="flex items-center justify-between text-xs">
                 <label class="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
@@ -48,34 +48,9 @@
             </button>
         </form>
 
-        {{-- Quick Demo Role Switcher --}}
-        <div class="mt-6 pt-5 border-t border-white/10">
-            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Akun Demo Cepat (Password: password123)</div>
-            <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="fillDemo('admin@cargotrace.io')" class="px-2.5 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[11px] font-semibold text-purple-200 transition">
-                    Admin (SJ)
-                </button>
-                <button type="button" onclick="fillDemo('operator@cargotrace.io')" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-[11px] font-semibold text-sky-200 transition">
-                    Operator
-                </button>
-                <button type="button" onclick="fillDemo('customer@cargotrace.io')" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 transition">
-                    Customer
-                </button>
-            </div>
-        </div>
-
-        <div class="mt-5 text-center text-xs text-slate-400">
+        <div class="mt-6 pt-5 border-t border-white/10 text-center text-xs text-slate-400">
             Belum punya akun customer? <a href="{{ route('register') }}" class="text-sky-400 hover:underline font-semibold">Daftar di sini</a>
         </div>
     </div>
 </div>
 @endsection
-
-@push('scripts')
-<script>
-function fillDemo(email) {
-    document.getElementById('loginEmail').value = email;
-    document.getElementById('loginPassword').value = 'password123';
-}
-</script>
-@endpush
