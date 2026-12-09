@@ -1,5 +1,5 @@
-// CargoTrace Space Visibility Frontend Helpers
-window.CargoTrace = {
+// CINTRACE Space Visibility Frontend Helpers
+window.CINTRACE = window.CargoTrace = {
     toggleModal(id, open = true) {
         const el = document.getElementById(id);
         if (!el) return;
