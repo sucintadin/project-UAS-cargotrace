@@ -42,7 +42,7 @@ class CargoTraceSeeder extends Seeder
             'role' => UserRole::Admin,
             'company_name' => 'CargoTrace Command HQ',
             'phone' => '+62 21 5550 1001',
-            'avatar_initials' => 'SJ',
+            'avatar_initials' => 'SA',
             'is_active' => true,
         ]);
 
