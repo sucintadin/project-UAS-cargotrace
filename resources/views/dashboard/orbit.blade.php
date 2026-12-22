@@ -47,6 +47,12 @@
     </div>
 
     {{-- Top Mode Cards (Sea & Road) --}}
+    <div class="flex items-center justify-end gap-3 -mb-2">
+        <span class="text-[11px] text-slate-400">Klik angka mana saja untuk ubah langsung di tempat</span>
+        <button id="btnResetKpi" type="button" onclick="resetKpiOverrides()" class="hidden px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-[11px] font-semibold text-rose-200 transition">
+            Reset Angka
+        </button>
+    </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div class="cosmic-card cosmic-card-hover rounded-2xl p-5 flex flex-col justify-between">
             <div class="flex items-start justify-between gap-4">
@@ -67,7 +73,7 @@
             </div>
             <div class="mt-5">
                 <div class="flex items-baseline gap-2">
-                    <span id="kpiSeaActive" class="text-3xl font-extrabold text-white tracking-tight">{{ $metrics['sea_active'] }}</span>
+                    <span id="kpiSeaActive" title="Klik untuk ubah angka langsung" class="kpi-inline-edit text-3xl font-extrabold text-white tracking-tight cursor-pointer hover:underline decoration-dotted underline-offset-4">{{ $metrics['sea_active'] }}</span>
                     <span class="text-xs font-medium text-slate-400">aktif</span>
                 </div>
                 <p class="text-xs text-cyan-400 mt-1.5">Busur maritim bezier padat</p>
@@ -93,7 +99,7 @@
             </div>
             <div class="mt-5">
                 <div class="flex items-baseline gap-2">
-                    <span id="kpiRoadActive" class="text-3xl font-extrabold text-white tracking-tight">{{ $metrics['road_active'] }}</span>
+                    <span id="kpiRoadActive" title="Klik untuk ubah angka langsung" class="kpi-inline-edit text-3xl font-extrabold text-white tracking-tight cursor-pointer hover:underline decoration-dotted underline-offset-4">{{ $metrics['road_active'] }}</span>
                     <span class="text-xs font-medium text-slate-400">aktif</span>
                 </div>
                 <p class="text-xs text-emerald-400 mt-1.5">Jalur angkut darat langsung</p>
@@ -105,19 +111,19 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div class="cosmic-card rounded-2xl p-5">
             <div class="text-xs font-medium text-slate-300">Total pengiriman</div>
-            <div id="kpiTotal" class="text-3xl font-extrabold text-white mt-3">{{ $metrics['total_shipments'] }}</div>
+            <div id="kpiTotal" title="Klik untuk ubah angka langsung" class="kpi-inline-edit text-3xl font-extrabold text-white mt-3 cursor-pointer hover:underline decoration-dotted underline-offset-4">{{ $metrics['total_shipments'] }}</div>
             <div class="text-[11px] text-slate-400 mt-3"><span id="kpiInTransitSub">{{ $metrics['in_transit'] }}</span> aktif di semua moda</div>
         </div>
 
         <div class="cosmic-card rounded-2xl p-5">
             <div class="text-xs font-medium text-slate-300">Dalam perjalanan</div>
-            <div id="kpiInTransit" class="text-3xl font-extrabold text-sky-400 mt-3">{{ $metrics['in_transit'] }}</div>
+            <div id="kpiInTransit" title="Klik untuk ubah angka langsung" class="kpi-inline-edit text-3xl font-extrabold text-sky-400 mt-3 cursor-pointer hover:underline decoration-dotted underline-offset-4">{{ $metrics['in_transit'] }}</div>
             <div class="text-[11px] text-slate-400 mt-3">Pengiriman yang sedang bergerak di rute</div>
         </div>
 
         <div class="cosmic-card rounded-2xl p-5">
             <div class="text-xs font-medium text-slate-300">Terkirim</div>
-            <div id="kpiDelivered" class="text-3xl font-extrabold text-emerald-400 mt-3">{{ $metrics['delivered'] }}</div>
+            <div id="kpiDelivered" title="Klik untuk ubah angka langsung" class="kpi-inline-edit text-3xl font-extrabold text-emerald-400 mt-3 cursor-pointer hover:underline decoration-dotted underline-offset-4">{{ $metrics['delivered'] }}</div>
             <div class="text-[11px] text-emerald-400/90 mt-3"><span id="kpiDeliveredPct">{{ $metrics['delivered_pct'] }}</span>% terkirim sesuai jadwal</div>
         </div>
 
@@ -126,7 +132,7 @@
                 <span class="text-xs font-medium text-slate-300">Terlambat</span>
                 <span id="kpiDelayBadge" class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-bold text-amber-300">{{ $metrics['delay_rate_pct'] }}%</span>
             </div>
-            <div id="kpiDelayed" class="text-3xl font-extrabold text-amber-400 mt-3">{{ $metrics['delayed'] }}</div>
+            <div id="kpiDelayed" title="Klik untuk ubah angka langsung" class="kpi-inline-edit text-3xl font-extrabold text-amber-400 mt-3 cursor-pointer hover:underline decoration-dotted underline-offset-4">{{ $metrics['delayed'] }}</div>
             <div class="text-[11px] text-amber-400/90 mt-3">Tingkat lambat: <span id="kpiDelaySub">{{ $metrics['delay_rate_pct'] }}%</span> dari {{ $metrics['in_transit'] }} aktif</div>
         </div>
 
@@ -135,7 +141,7 @@
                 <span class="text-xs font-medium text-slate-300">Pengecualian terbuka</span>
                 <span id="kpiExcBadge" class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-[10px] font-bold text-rose-300">{{ $metrics['exception_rate_pct'] }}%</span>
             </div>
-            <div id="kpiExceptions" class="text-3xl font-extrabold text-rose-400 mt-3">{{ $metrics['open_exceptions'] }}</div>
+            <div id="kpiExceptions" title="Klik untuk ubah angka langsung" class="kpi-inline-edit text-3xl font-extrabold text-rose-400 mt-3 cursor-pointer hover:underline decoration-dotted underline-offset-4">{{ $metrics['open_exceptions'] }}</div>
             <div class="text-[11px] text-rose-400/90 mt-3">Tingkat pengecualian: <span id="kpiExcSub">{{ $metrics['exception_rate_pct'] }}%</span> dari {{ $metrics['in_transit'] }} aktif</div>
         </div>
     </div>
@@ -632,6 +638,76 @@ function renderOrbitSatelliteRoutes() {
 
 init3DGlobe();
 
+// Inline edit KPI numbers directly in place (persisted in localStorage)
+const KPI_OVERRIDE_KEY = 'cintrace_kpi_overrides';
+function getKpiOverrides() {
+    try { return JSON.parse(localStorage.getItem(KPI_OVERRIDE_KEY) || '{}'); } catch (e) { return {}; }
+}
+function saveKpiOverrides(obj) {
+    try { localStorage.setItem(KPI_OVERRIDE_KEY, JSON.stringify(obj)); } catch (e) {}
+    const btn = document.getElementById('btnResetKpi');
+    if (btn) btn.classList.toggle('hidden', Object.keys(obj).length === 0);
+}
+function setKpiVal(id, fallback, ov) {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    const val = Object.prototype.hasOwnProperty.call(ov, id) ? ov[id] : fallback;
+    if (!el.querySelector('input')) el.textContent = val;
+    return val;
+}
+window.resetKpiOverrides = function () {
+    saveKpiOverrides({});
+    location.reload();
+};
+(function initInlineKpiEdit() {
+    const ov = getKpiOverrides();
+    Object.keys(ov).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = ov[id];
+        if (id === 'kpiInTransit') {
+            const sub = document.getElementById('kpiInTransitSub');
+            if (sub) sub.textContent = ov[id];
+        }
+    });
+    const btn = document.getElementById('btnResetKpi');
+    if (btn) btn.classList.toggle('hidden', Object.keys(ov).length === 0);
+
+    document.querySelectorAll('.kpi-inline-edit').forEach(el => {
+        el.addEventListener('click', () => {
+            if (el.querySelector('input')) return;
+            const current = el.textContent.trim();
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.min = '0';
+            input.value = current;
+            input.className = 'w-24 bg-[#0b0920]/90 border border-cyan-400/60 rounded-lg px-2 py-0.5 text-2xl font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-cyan-400/50';
+            el.textContent = '';
+            el.appendChild(input);
+            input.focus();
+            input.select();
+
+            const commit = (save) => {
+                const val = save && input.value.trim() !== '' ? String(Number(input.value)) : current;
+                el.textContent = val;
+                if (save && input.value.trim() !== '') {
+                    const next = getKpiOverrides();
+                    next[el.id] = val;
+                    saveKpiOverrides(next);
+                    if (el.id === 'kpiInTransit') {
+                        const sub = document.getElementById('kpiInTransitSub');
+                        if (sub) sub.textContent = val;
+                    }
+                }
+            };
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Enter') commit(true);
+                if (e.key === 'Escape') commit(false);
+            });
+            input.addEventListener('blur', () => commit(true));
+        });
+    });
+})();
+
 // --- Real-Time 1-Second Telemetry Poll ---
 let pulseInFlight = false;
 setInterval(async () => {
@@ -669,17 +745,18 @@ setInterval(async () => {
         }
 
         const m = data.metrics;
-        document.getElementById('kpiSeaActive').textContent = m.sea_active;
-        document.getElementById('kpiRoadActive').textContent = m.road_active;
-        document.getElementById('kpiTotal').textContent = m.total_shipments;
-        document.getElementById('kpiInTransit').textContent = m.in_transit;
-        document.getElementById('kpiInTransitSub').textContent = m.in_transit;
-        document.getElementById('kpiDelivered').textContent = m.delivered;
+        const ov = getKpiOverrides();
+        setKpiVal('kpiSeaActive', m.sea_active, ov);
+        setKpiVal('kpiRoadActive', m.road_active, ov);
+        setKpiVal('kpiTotal', m.total_shipments, ov);
+        const curInTransit = setKpiVal('kpiInTransit', m.in_transit, ov);
+        document.getElementById('kpiInTransitSub').textContent = curInTransit;
+        setKpiVal('kpiDelivered', m.delivered, ov);
         document.getElementById('kpiDeliveredPct').textContent = m.delivered_pct;
-        document.getElementById('kpiDelayed').textContent = m.delayed;
+        setKpiVal('kpiDelayed', m.delayed, ov);
         document.getElementById('kpiDelayBadge').textContent = m.delay_rate_pct + '%';
         document.getElementById('kpiDelaySub').textContent = m.delay_rate_pct + '%';
-        document.getElementById('kpiExceptions').textContent = m.open_exceptions;
+        setKpiVal('kpiExceptions', m.open_exceptions, ov);
         document.getElementById('kpiExcBadge').textContent = m.exception_rate_pct + '%';
         document.getElementById('kpiExcSub').textContent = m.exception_rate_pct + '%';
 
