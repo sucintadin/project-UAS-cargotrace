@@ -38,11 +38,21 @@
 }
 
 .cosmic-card {
-    background: rgba(12, 10, 34, 0.02);
+    background: transparent;
     border: 1px solid rgba(192, 132, 252, 0.30);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    box-shadow: 0 6px 24px rgba(3, 2, 12, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    box-shadow: 0 6px 24px rgba(3, 2, 12, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@keyframes starTwinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.25); }
+}
+.star-twinkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: starTwinkle 3.2s ease-in-out infinite;
 }
 
 .cosmic-card-hover {

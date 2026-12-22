@@ -126,7 +126,7 @@
             {{-- Right Column: Live 3D Globe Grounding the Landing Page --}}
             <div class="lg:col-span-6 flex flex-col items-center">
                 <div class="relative w-full max-w-[440px]">
-                    <div class="rounded-3xl border border-pink-200/25 bg-[#070618]/55 backdrop-blur-sm shadow-[0_0_50px_rgba(244,180,212,0.18)] overflow-hidden relative">
+                    <div class="rounded-3xl border border-pink-200/25 bg-transparent shadow-[0_0_50px_rgba(244,180,212,0.14)] overflow-hidden relative">
                         <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
                             <span class="px-2.5 py-1 rounded-full bg-[#0b0920]/75 border border-cyan-400/30 text-[10px] font-bold text-cyan-200 inline-flex items-center gap-1.5">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>

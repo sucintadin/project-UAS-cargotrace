@@ -41,14 +41,16 @@
                 @php
                     $cx = (($s * 197 + 31) % 98) + 1;
                     $cy = (($s * 131 + 17) % 96) + 2;
-                    $r = ($s % 5 === 0) ? 1.8 : (($s % 2 === 0) ? 1.1 : 0.8);
-                    $op = ($s % 3 === 0) ? 0.88 : 0.45;
+                    $r = ($s % 5 === 0) ? 2.0 : (($s % 2 === 0) ? 1.2 : 0.9);
+                    $op = ($s % 3 === 0) ? 0.92 : 0.55;
+                    $dur = 2.0 + ($s % 5) * 0.7;
+                    $delay = ($s % 10) * 0.35;
                 @endphp
-                <circle cx="{{ $cx }}%" cy="{{ $cy }}%" r="{{ $r }}" fill="{{ $s % 7 === 0 ? '#a5f3fc' : '#f1f5f9' }}" fill-opacity="{{ $op }}"/>
+                <circle class="star-twinkle" style="animation-duration: {{ $dur }}s; animation-delay: {{ $delay }}s;" cx="{{ $cx }}%" cy="{{ $cy }}%" r="{{ $r }}" fill="{{ $s % 7 === 0 ? '#a5f3fc' : ($s % 11 === 0 ? '#f9a8d4' : '#f1f5f9') }}" fill-opacity="{{ $op }}"/>
             @endfor
-            <circle cx="84%" cy="19%" r="2.4" fill="#ffffff" fill-opacity="0.95"/>
-            <circle cx="67%" cy="14%" r="2.0" fill="#c4b5fd" fill-opacity="0.9"/>
-            <circle cx="38%" cy="22%" r="1.8" fill="#bae6fd" fill-opacity="0.85"/>
+            <circle class="star-twinkle" style="animation-duration: 2.2s;" cx="84%" cy="19%" r="2.6" fill="#ffffff" fill-opacity="0.98"/>
+            <circle class="star-twinkle" style="animation-duration: 2.8s; animation-delay: 0.6s;" cx="67%" cy="14%" r="2.2" fill="#c4b5fd" fill-opacity="0.95"/>
+            <circle class="star-twinkle" style="animation-duration: 3.1s; animation-delay: 1.2s;" cx="38%" cy="22%" r="2.0" fill="#bae6fd" fill-opacity="0.9"/>
         </svg>
 
         {{-- Shooting star streak --}}
